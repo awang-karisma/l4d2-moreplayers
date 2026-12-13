@@ -1,6 +1,6 @@
 # L4D2 More Players
 
-> **Status: planned, not yet implemented.** This README describes the planned 1.0 release. Remove this note when 1.0 ships.
+> **Status: pre-release (0.3).** Every module planned for 1.0 is implemented, but the plugin hasn't been play-tested on a live server yet. Don't run it on a public server before 1.0.0. Remove this note when 1.0 ships.
 
 One SourceMod plugin that lets a Left 4 Dead 2 dedicated server run **more than four survivors** (8, 12, up to the engine's client limit) in co-op, realism and survival. It also includes the fixes that 5+ survivor games need.
 
