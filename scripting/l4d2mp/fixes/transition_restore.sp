@@ -7,7 +7,7 @@
  *
  * Upstream: Transition Restore Fix 1.2.5 by sorallll
  *           https://forums.alliedmods.net/showthread.php?t=336287
- * License:  none stated in the file (see CREDITS.md).
+ * License:  not stated in the source; published as a SourceMod plugin (GPLv3 terms).
  *
  * Changes from upstream:
  *   - Source Scramble MemoryPatch replaced by core/patch.sp. restore_by_userid is

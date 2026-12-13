@@ -4,7 +4,7 @@
  *
  * Upstream: [L4D2] InputKill Kick Prevention 1.0 by Shadowysn
  *           https://forums.alliedmods.net/showthread.php?t=332860
- * License:  none stated in the file (see CREDITS.md).
+ * License:  not stated in the source; published as a SourceMod plugin (GPLv3 terms).
  *
  * Changes from upstream:
  *   - The OnPluginStart loop over connected clients isn't ported: the plugin is

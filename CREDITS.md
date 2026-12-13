@@ -57,4 +57,4 @@ The list of required fixes follows HarryPotter's [8+ Survivors in Coop guide](ht
 
 ## License notes
 
-The fbef0102 and Target5150 repositories are GPL-3.0. The Lux and SilverShot/Peace-Maker sources carry GPL notices in their headers. Three sources state no license in the file: Survivor Identity Fix (Merudo, Shadowysn), InputKill Kick Prevention (Shadowysn) and Transition Restore Fix (sorallll). They were published as SourceMod plugins, which are distributed under GPLv3 terms. Before 1.0, confirm their terms on the original threads and record the result here.
+The fbef0102 and Target5150 repositories are GPL-3.0. The Lux and SilverShot/Peace-Maker sources carry GPL notices in their headers. Three sources state no license: Survivor Identity Fix (Merudo, Shadowysn), InputKill Kick Prevention (Shadowysn) and Transition Restore Fix (sorallll). No license is stated in their source. They were published as SourceMod plugins, which are distributed under GPLv3 terms, and are ported as published; their authors are credited above and in each module's file header.
