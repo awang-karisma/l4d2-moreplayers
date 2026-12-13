@@ -10,6 +10,12 @@ the development history, which records the milestones built before 0.1.0.
 Each module tracks one upstream plugin version; see [CREDITS.md](CREDITS.md) for authors
 and links. An upstream sync is committed as `feat(<module>): sync with <plugin> <version>`.
 
+## [0.1.0-dev.2](https://github.com/awang-karisma/l4d2-moreplayers/compare/v0.1.0-dev.1...v0.1.0-dev.2) (2026-12-13)
+
+### Features
+
+* **core:** log a startup summary and one line per conflicting plugin ([7278f4b](https://github.com/awang-karisma/l4d2-moreplayers/commit/7278f4be4a9e1a92cb4df038f51d1c8821877650))
+
 ## [0.1.0-dev.1](https://github.com/awang-karisma/l4d2-moreplayers/compare/v0.0.0...v0.1.0-dev.1) (2026-12-13)
 
 ### Features
