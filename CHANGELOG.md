@@ -1,20 +1,14 @@
 # Changelog
 
-All notable changes to this project are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+All notable changes to this project are documented here. Versions follow
 [Semantic Versioning](https://semver.org/). Before 1.0, `0.<milestone>` marks a milestone.
 
+From 0.4 on, each release's section is generated from the Conventional Commits it
+contains (see `.releaserc.json`); don't edit this file by hand. Earlier sections follow
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
 Each module tracks one upstream plugin version; see [CREDITS.md](CREDITS.md) for authors
-and links. When a module syncs with a newer upstream version, its entry says so.
-
-## [Unreleased]
-
-### Added
-- `release.yml`: tagged builds (`v*`) create a GitHub release with the zip and this
-  file's section for the version, built with a pinned SourceMod compiler.
-
-### Changed
-- README: status note now says pre-release instead of planned.
+and links. An upstream sync is committed as `feat(<module>): sync with <plugin> <version>`.
 
 ## [0.3.0] - 2026-12-13
 

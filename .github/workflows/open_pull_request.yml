@@ -1,0 +1,59 @@
+name: open pull request
+
+# Keeps one open pull request from `dev` to `main`. Merging it publishes a stable release.
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+concurrency:
+  group: open-pull-request
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  open-pull-request:
+    name: open dev → main pull request
+    runs-on: ubuntu-latest
+    env:
+      # With GITHUB_TOKEN, enable "Allow GitHub Actions to create and approve pull requests"
+      # in the repository settings; PRs it opens also won't trigger the build workflow.
+      GH_TOKEN: ${{ secrets.REPOSITORY_PUSH_ACCESS || github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+
+      - name: Open or update the pull request
+        run: |
+          git fetch --no-tags origin main
+          if git diff --quiet origin/main HEAD; then
+            echo "dev has no changes against main; nothing to open."
+            exit 0
+          fi
+
+          {
+            echo "Merging this pull request publishes a stable release from \`main\`."
+            echo "Use **Create a merge commit** (not squash or rebase), so the commit messages"
+            echo "that decide the version and changelog reach \`main\` unchanged."
+            echo
+            echo "## Commits"
+            echo
+            git log --no-merges --format='- %s (%h)' origin/main..HEAD \
+              | grep -v '^- chore(release): ' || echo "- (merge commits only)"
+          } > "$RUNNER_TEMP/body.md"
+
+          number="$(gh pr list --base main --head dev --state open --json number --jq '.[0].number')"
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --body-file "$RUNNER_TEMP/body.md"
+            echo "Updated pull request #$number"
+          else
+            gh pr create --base main --head dev \
+              --title "chore: merge dev into main" \
+              --body-file "$RUNNER_TEMP/body.md"
+          fi
