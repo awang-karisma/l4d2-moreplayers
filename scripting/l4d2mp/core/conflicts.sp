@@ -1,0 +1,255 @@
+/*
+ * core/conflicts.sp: the conflict guard (D8).
+ *
+ * If any plugin that this one replaces, or any other survivor, slot or lobby
+ * manager, is loaded, l4d2_moreplayers refuses to run and lists every match. A
+ * partial mix is never supported, and there is deliberately no override setting:
+ * a false positive is fixed in this list, not bypassed locally.
+ *
+ * Signals, cheapest first:
+ *   file name     GetPluginFilename basename without .smx, case-insensitive
+ *   plugin name   myinfo name, case-insensitive exact match
+ *   markers       a cvar, console command or library the plugin registers; these
+ *                 catch renamed files, forks and bundles
+ *   patched bytes core/patch.sp reports a patch site that already holds our
+ *                 replacement bytes (MP_Guard_ReportPrepatched)
+ *
+ * When it runs:
+ *   OnAllPluginsLoaded  Guard_CheckAtStart: SetFailState listing every match;
+ *                       nothing has been enabled yet.
+ *   OnMapStart (later)  Guard_CheckMidSession: log the matches and unload this
+ *                       plugin; OnPluginEnd restores patches and cvars.
+ *
+ * Maintenance rules (tools/check_gamedata.py enforces the first two):
+ *   - Every registered module has at least one "replaced" entry.
+ *   - A marker must not be a name this plugin registers itself (sm_join is
+ *     registered by both l4dmultislots and our slots module, so it can't be one).
+ *   - Every entry has a comment with its source link and the date it was confirmed.
+ */
+
+enum
+{
+	Guard_Category,   // "replaced", "incompatible" or "allowed"
+	Guard_File,       // .smx basename without extension
+	Guard_Name,       // myinfo name
+	Guard_Cvar,       // marker cvar ("" = none)
+	Guard_Command,    // marker command ("" = none)
+	Guard_Library,    // marker library ("" = none)
+	Guard_Target,     // replaced: module id; incompatible: short reason
+	Guard_FieldCount
+}
+
+static const char g_Guard_Entries[][Guard_FieldCount][64] =
+{
+	// --- replaced: upstream plugins built into a module -------------------------------
+	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/l4dmultislots (7.4), confirmed 2026-12-13
+	{ "replaced", "l4dmultislots", "[L4D(2)] MultiSlots Improved", "l4d_multislots_max_survivors", "sm_muladdbot", "l4dmultislots", "slots" },
+	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/l4d_CreateSurvivorBot (1.0h), confirmed 2026-12-13
+	{ "replaced", "l4d_CreateSurvivorBot", "[L4D1 & L4D2] CreateSurvivorBot", "", "", "l4d_CreateSurvivorBot", "slots" },
+	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/l4d_unreservelobby (1.7h), confirmed 2026-12-13
+	{ "replaced", "l4d_unreservelobby", "L4D1/2 Remove Lobby Reservation", "l4d_unreservelobby_full", "sm_unreserve", "", "lobby" },
+	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/l4dafkfix_deadbot (1.0h), confirmed 2026-12-13; registers no cvar or command
+	{ "replaced", "l4dafkfix_deadbot", "[L4D2] 4+ Survivor Afk dead bot Fix", "", "", "", "afk_deadbot" },
+	// https://forums.alliedmods.net/showthread.php?t=326742 (1.0.4), confirmed 2026-12-13
+	{ "replaced", "survivor_afk_fix", "[L4D2]Survivor_AFK_Fix", "survivor_afk_fix_ver", "sm_afktest", "", "survivor_afk" },
+	// https://forums.alliedmods.net/showpost.php?p=2718792&postcount=36 (1.7b), confirmed 2026-12-13
+	{ "replaced", "l4d_survivor_identity_fix", "[L4D1/2] Survivor Identity Fix for 5+ Survivors", "l4d_survivor_identity_fix_version", "", "", "survivor_identity" },
+	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/l4d_full_slot_bot_replace_fix (1.1h), confirmed 2026-12-13
+	{ "replaced", "l4d_full_slot_bot_replace_fix", "[L4D1/2] Fix No Bot Replace Bot", "l4d_full_slot_bot_replace_fix_enable", "", "", "full_slot_replace" },
+
+	// --- incompatible: other survivor, slot, lobby and character managers ------------
+	// Added in M1, each confirmed against a current release (Bebop, SuperVersus, ABM,
+	// Bots Control in Coop, l4d2_rmc, Character Manager).
+
+	// --- allowed: never reported; listed so they're never added above by mistake ------
+	{ "allowed", "left4dhooks", "", "", "", "", "required dependency" },
+	{ "allowed", "sourcescramble", "", "", "", "", "extension, may stay for other plugins" },
+	{ "allowed", "actions", "", "", "", "", "extension, optional for target_replace" },
+};
+
+static ArrayList g_Guard_Prepatched;  // descriptions of patch sites another plugin already patched
+static bool g_Guard_Unloading;
+
+// Called by core/patch.sp while modules are set up (before Guard_CheckAtStart).
+stock void MP_Guard_ReportPrepatched(const char[] patchName)
+{
+	if (g_Guard_Prepatched == null)
+	{
+		g_Guard_Prepatched = new ArrayList(ByteCountToCells(128));
+	}
+
+	char line[128];
+	FormatEx(line, sizeof(line), "memory patch %s is already applied by another plugin", patchName);
+	g_Guard_Prepatched.PushString(line);
+}
+
+void Guard_CheckAtStart()
+{
+	char report[2048];
+	if (Guard_FindConflicts(report, sizeof(report)) > 0)
+	{
+		SetFailState("refused to start: conflicting plugins loaded:\n%sRemove them and restart the server.", report);
+	}
+}
+
+void Guard_CheckMidSession()
+{
+	if (g_Guard_Unloading)
+	{
+		return;
+	}
+
+	char report[2048];
+	if (Guard_FindConflicts(report, sizeof(report)) == 0)
+	{
+		return;
+	}
+
+	g_Guard_Unloading = true;
+
+	char lines[32][160];
+	int count = ExplodeString(report, "\n", lines, sizeof(lines), sizeof(lines[]));
+	MP_LogError("guard", "A conflicting plugin was loaded while the server was running:");
+	for (int i = 0; i < count; i++)
+	{
+		if (lines[i][0] != '\0')
+		{
+			MP_LogError("guard", "%s", lines[i]);
+		}
+	}
+	MP_LogError("guard", "Unloading l4d2_moreplayers. Remove the plugins above and restart the server.");
+
+	// Runs on the next frame, outside this callback. OnPluginEnd then restores
+	// patches and cvars.
+	char file[PLATFORM_MAX_PATH];
+	GetPluginFilename(null, file, sizeof(file));
+	ServerCommand("sm plugins unload \"%s\"", file);
+}
+
+// Appends one line per match to `report` ("  <what> (<why>)\n"). Returns the match count.
+static int Guard_FindConflicts(char[] report, int maxlen)
+{
+	report[0] = '\0';
+	int matches = 0;
+
+	bool matched[sizeof(g_Guard_Entries)];
+	char path[PLATFORM_MAX_PATH], base[PLATFORM_MAX_PATH], name[128], line[256];
+
+	Handle self = GetMyHandle();
+	Handle iter = GetPluginIterator();
+	while (MorePlugins(iter))
+	{
+		Handle plugin = ReadPlugin(iter);
+		if (plugin == self)
+		{
+			continue;
+		}
+
+		GetPluginFilename(plugin, path, sizeof(path));
+		Guard_Basename(path, base, sizeof(base));
+		if (!GetPluginInfo(plugin, PlInfo_Name, name, sizeof(name)))
+		{
+			name[0] = '\0';
+		}
+
+		for (int i = 0; i < sizeof(g_Guard_Entries); i++)
+		{
+			if (matched[i] || StrEqual(g_Guard_Entries[i][Guard_Category], "allowed"))
+			{
+				continue;
+			}
+
+			bool byFile = StrEqual(base, g_Guard_Entries[i][Guard_File], false);
+			bool byName = name[0] != '\0' && g_Guard_Entries[i][Guard_Name][0] != '\0'
+				&& StrEqual(name, g_Guard_Entries[i][Guard_Name], false);
+			if (!byFile && !byName)
+			{
+				continue;
+			}
+
+			matched[i] = true;
+			Guard_FormatLine(i, path, line, sizeof(line));
+			StrCat(report, maxlen, line);
+			matches++;
+		}
+	}
+	delete iter;
+
+	// Markers catch what file and plugin names missed: renamed files, forks, bundles.
+	for (int i = 0; i < sizeof(g_Guard_Entries); i++)
+	{
+		if (matched[i] || StrEqual(g_Guard_Entries[i][Guard_Category], "allowed"))
+		{
+			continue;
+		}
+
+		char marker[96];
+		if (g_Guard_Entries[i][Guard_Cvar][0] != '\0' && FindConVar(g_Guard_Entries[i][Guard_Cvar]) != null)
+		{
+			FormatEx(marker, sizeof(marker), "a plugin registering cvar %s", g_Guard_Entries[i][Guard_Cvar]);
+		}
+		else if (g_Guard_Entries[i][Guard_Command][0] != '\0' && CommandExists(g_Guard_Entries[i][Guard_Command]))
+		{
+			FormatEx(marker, sizeof(marker), "a plugin registering command %s", g_Guard_Entries[i][Guard_Command]);
+		}
+		else if (g_Guard_Entries[i][Guard_Library][0] != '\0' && LibraryExists(g_Guard_Entries[i][Guard_Library]))
+		{
+			FormatEx(marker, sizeof(marker), "a plugin registering library %s", g_Guard_Entries[i][Guard_Library]);
+		}
+		else
+		{
+			continue;
+		}
+
+		matched[i] = true;
+		Guard_FormatLine(i, marker, line, sizeof(line));
+		StrCat(report, maxlen, line);
+		matches++;
+	}
+
+	if (g_Guard_Prepatched != null)
+	{
+		for (int i = 0; i < g_Guard_Prepatched.Length; i++)
+		{
+			g_Guard_Prepatched.GetString(i, line, sizeof(line));
+			Format(line, sizeof(line), "  %s\n", line);
+			StrCat(report, maxlen, line);
+			matches++;
+		}
+	}
+
+	return matches;
+}
+
+static void Guard_FormatLine(int entry, const char[] what, char[] line, int maxlen)
+{
+	if (StrEqual(g_Guard_Entries[entry][Guard_Category], "replaced"))
+	{
+		FormatEx(line, maxlen, "  %s (%s is built into l4d2_moreplayers as module %s)\n",
+			what, g_Guard_Entries[entry][Guard_File], g_Guard_Entries[entry][Guard_Target]);
+	}
+	else
+	{
+		FormatEx(line, maxlen, "  %s (%s: %s; it can't run with l4d2_moreplayers)\n",
+			what, g_Guard_Entries[entry][Guard_File], g_Guard_Entries[entry][Guard_Target]);
+	}
+}
+
+// "disabled/foo/Bar.smx" -> "Bar"
+static void Guard_Basename(const char[] path, char[] buffer, int maxlen)
+{
+	int start = FindCharInString(path, '/', true) + 1;
+	int backslash = FindCharInString(path, '\\', true) + 1;
+	if (backslash > start)
+	{
+		start = backslash;
+	}
+
+	strcopy(buffer, maxlen, path[start]);
+
+	int len = strlen(buffer);
+	if (len > 4 && StrEqual(buffer[len - 4], ".smx", false))
+	{
+		buffer[len - 4] = '\0';
+	}
+}

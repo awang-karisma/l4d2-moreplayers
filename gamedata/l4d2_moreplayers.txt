@@ -1,0 +1,17 @@
+// L4D2 More Players: the only gamedata file. Linux values only (Windows isn't supported in 1.x).
+//
+// - One comment block per module, naming the upstream gamedata each entry came from.
+// - Shared keys appear once. When two upstreams disagree, keep the one tools/sigscan.py
+//   matches against the current server binary, and say so in the comment.
+// - Detour "Functions" entries are prefixed "l4d2mp::" so they can't collide with
+//   another plugin's gamedata in SourceMod's shared cache.
+// - Memory patches live in "Keys": patch:<module>:<name>:sig / :offset / :verify / :patch.
+// - Don't copy signatures Left4DHooks already provides; call its natives instead.
+//
+// Check with `make check` (keys used vs. defined) and `make sigscan` (against server binaries).
+"Games"
+{
+	"left4dead2"
+	{
+	}
+}

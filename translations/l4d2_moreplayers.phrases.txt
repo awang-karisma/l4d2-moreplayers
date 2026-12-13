@@ -1,0 +1,5 @@
+// L4D2 More Players: player-facing text. English in 1.0.
+// Chat colors use SourceMod's control bytes: {default} \x01, {green} \x04, {olive} \x05.
+"Phrases"
+{
+}
