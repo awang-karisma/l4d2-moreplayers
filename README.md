@@ -78,7 +78,7 @@ Repository setup for maintainers:
 
 - **`REPOSITORY_PUSH_ACCESS` secret** (optional, recommended): a fine-grained token with *Contents* and *Pull requests* write access. Without it the workflows use `GITHUB_TOKEN`, which can't push the release commit to a protected `main`, and its pull requests don't trigger the build workflow. With `GITHUB_TOKEN`, enable *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*.
 - **`SM_URL` variable** (optional): an exact SourceMod tarball URL for release builds. Without it, releases use the compiler pinned in `release.yml`.
-- The first release run tags the root commit `v0.0.0` (no manual tagging), so the first release is `0.1.0` rather than `1.0.0`.
+- The root commit is tagged `v0.0.0` as the version baseline, so the first release is `0.1.0` rather than `1.0.0`. Push it once with `git push origin v0.0.0`; the release workflow stops with an error while no `v*` tag exists. Every later tag is created by the workflow.
 - Release tooling runs on Node 26 with pnpm (`pnpm install`, then `pnpm exec semantic-release --dry-run` to preview the next version locally).
 
 ## Configuration
