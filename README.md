@@ -8,7 +8,7 @@ The usual setup means collecting about 25 plugins, 5 extensions and a dozen cvar
 
 - **one** `.smx`, **one** gamedata file and **one** translation file;
 - **two** standard dependencies: [L4DToolZ](https://github.com/lakwsh/l4dtoolz), which raises the engine's client limit, and [Left4DHooks](https://forums.alliedmods.net/showthread.php?t=321696), the common L4D2 plugin library that most modded servers already run;
-- a config file where the only setting most servers change is how many players to allow.
+- one line in `server.cfg` (`sv_maxplayers`) for how many players to allow, and a config file whose defaults suit most servers.
 
 Every fix is a separate module. If a game update breaks a module's signature, only that module turns off, with a clear message in the log and in `sm_l4d2mp_status`. The rest of the plugin keeps working.
 
@@ -19,7 +19,7 @@ Every fix is a separate module. If a game update breaks a module's signature, on
 - The engine limit is 32 clients; L4DToolZ recommends 31. "8+ players" means humans, and every survivor or infected bot also uses a slot.
 - When every client slot is taken and a map spawns a scripted tank (The Sacrifice's train tank, for example), the `map_tank` module kicks a special-infected bot (a dead one if possible) to free a slot, then spawns the tank. Without this the map can't be finished.
 - `target_replace` needs the optional Actions extension. With it, common infected, witches, smokers and boomers switch to the replacement when a bot and a player swap; there are no per-class settings.
-- Players joining through the in-game lobby can only fill it to four (co-op). Players 5+ join by direct connect or the server browser after the reservation is removed (`l4d2mp_lobby`).
+- Players joining through the in-game lobby can only fill it to four (co-op). Players 5+ join by direct connect or the server browser after the reservation is removed (see [Lobby reservation](#lobby-reservation-l4d2mp_lobby)).
 
 ## Requirements
 
@@ -52,23 +52,26 @@ Every fix is a separate module. If a game update breaks a module's signature, on
    +sv_setmax 31
    ```
    L4DToolZ recommends 31 as the maximum because 32 has crashed servers since The Last Stand update. Survivor bots, special-infected bots and spectators each use a slot, so leave headroom. [Configuration](#configuration) explains how slots are counted.
-6. **Start the server once.** It generates `cfg/sourcemod/l4d2_moreplayers.cfg`. Set `l4d2mp_max_players`, then restart the server (settings are read only at server start).
-7. **Check:** after a normal start the SourceMod log has one line starting `[l4d2mp/core] <version> started`, with the number of active modules. For details, run `sm_l4d2mp_status` in the server console. Every module should show `active`; if one shows `unavailable`, the line explains why. If the plugin refused to start, `sm plugins list` and the SourceMod error log say why (usually a conflicting plugin, or L4DToolZ or Left4DHooks missing or out of date).
+6. **Set the player cap in `server.cfg`.** The plugin doesn't set it for you (see [Server settings you own](#server-settings-you-own)):
+   ```
+   sv_maxplayers 8
+   ```
+7. **Start the server once.** It generates `cfg/sourcemod/l4d2_moreplayers.cfg`. The defaults suit most servers; if you change something, restart the server (settings are read only at server start).
+8. **Check:** after a normal start the SourceMod log has one line starting `[l4d2mp/core] <version> started`, with the number of active modules and `sv_maxplayers`. The line appears when the first map's configs have run; on an empty server that hibernates, that's when the first player joins. For details, run `sm_l4d2mp_status` in the server console. Every module should show `active`; if one shows `unavailable`, the line explains why. If the plugin refused to start, `sm plugins list` and the SourceMod error log say why (usually a conflicting plugin, or L4DToolZ or Left4DHooks missing or out of date).
 
 To build the plugin yourself, see [CONTRIBUTING.md](CONTRIBUTING.md#building-from-source).
 
 ## Configuration
 
-Everything is in `cfg/sourcemod/l4d2_moreplayers.cfg`. Most servers only change the first setting.
+Everything is in `cfg/sourcemod/l4d2_moreplayers.cfg`. The defaults suit most servers. The player cap isn't here: it's `sv_maxplayers` in `server.cfg` (see [Server settings you own](#server-settings-you-own)).
 
 **Settings are read once, when the server starts.** Changing a cvar later only logs a reminder; restart the server to apply it. The plugin changes how many players the server holds, which can't safely change mid-game. For the same reason the plugin must be loaded at server start: `sm plugins load` on a running server is refused.
 
 | Cvar | Default | Meaning |
 |---|---|---|
-| `l4d2mp_max_players` | `8` | Maximum human players. Applied to L4DToolZ's `sv_maxplayers` and to `sv_visiblemaxplayers`. |
 | `l4d2mp_survivor_limit` | `8` | Maximum survivors. A joining player gets a new survivor bot to take over until this limit; after that they spectate. |
 | `l4d2mp_min_survivors` | `4` | Survivors present at round start; bots fill the gap. Also sets the game's `survivor_limit`; don't set that cvar yourself. |
-| `l4d2mp_lobby` | `1` | `0` leave lobby reservation alone; `1` remove the reservation once the lobby is full, so players 5+ can join; `2` never reserve (direct connect / server browser only). |
+| `l4d2mp_lobby` | `1` | How lobby reservations are handled: `0` leave them alone, `1` remove the reservation once the lobby is full, `2` never accept one. See [Lobby reservation](#lobby-reservation-l4d2mp_lobby). |
 | `l4d2mp_extra_kits` | `1` | Add first-aid kits in the starting saferoom and at the finale for each survivor beyond four. |
 | `l4d2mp_spawn_loadout` | `weapon_smg,weapon_pistol` | What a survivor spawned mid-round receives: comma-separated `give` names (`weapon_rifle`, `weapon_first_aid_kit`, ...). A pistol is added if the list has no secondary weapon. Empty keeps the bot's default items. |
 | `l4d2mp_spawn_health` | `80` | Permanent health of a survivor spawned mid-round. |
@@ -79,16 +82,42 @@ Everything is in `cfg/sourcemod/l4d2_moreplayers.cfg`. Most servers only change 
 | `l4d2mp_enable` | `1` | Master switch. |
 | `l4d2mp_fix_<module>` | `1` | Advanced: turn off one fix module (for example to narrow down a bug). `sm_l4d2mp_status` lists the module names. |
 
-The plugin also sets `precache_all_survivors 1`, which mixed survivor sets need. It never changes `sv_consistency` or `sv_steam_bypass`.
+The plugin also sets `precache_all_survivors 1`, which mixed survivor sets need, and the game's `survivor_limit` from `l4d2mp_min_survivors`. It never changes `sv_consistency` or `sv_steam_bypass`.
 
-**Slot budget.** `sv_setmax` must cover humans + extra survivor bots + special-infected bots + spare. With `l4d2mp_max_players 8` the default `+sv_setmax 31` leaves plenty. If the budget is too small, `sm_l4d2mp_status` warns about it.
+### Server settings you own
+
+These are L4DToolZ or engine settings. The plugin **never sets them**: each setting has exactly one owner, so there's no second config that can silently disagree with yours. Put them in `server.cfg`, which the server runs even while it hibernates, so they apply from boot.
+
+| Setting | Where | Meaning |
+|---|---|---|
+| `+sv_setmax 31` | launch line | Client slots (humans, bots and spectators). See step 5 of [Installation](#installation). |
+| `sv_maxplayers 8` | `server.cfg` | Maximum human players (L4DToolZ). **Required:** if it's not set, the game's own cap applies (4 in co-op). |
+| `sv_visiblemaxplayers` | `server.cfg` | Optional. Leave it unset; if the server browser shows the wrong cap, set it to the same value as `sv_maxplayers`. |
+
+After each map's configs, the plugin checks these and writes a warning to the SourceMod log if `sv_maxplayers` isn't set, if `sv_visiblemaxplayers` differs from it, or if the slot budget is too small. `sm_l4d2mp_status` shows the same (`unset`, `mismatch`, `low`).
+
+Lobby settings are the exception: L4DToolZ's `sv_force_unreserved` and the engine's `sv_allow_lobby_connect_only` belong to `l4d2mp_lobby` (below), so don't set them in `server.cfg`.
+
+**Slot budget.** `sv_setmax` must cover humans + extra survivor bots + special-infected bots + spare. With `sv_maxplayers 8` the default `+sv_setmax 31` leaves plenty. If the budget is too small, `sm_l4d2mp_status` warns about it.
+
+### Lobby reservation (`l4d2mp_lobby`)
+
+When players start a game from the in-game lobby (Play Online / Play with Friends), the lobby **reserves** the server: it then only admits that lobby's party, 4 players in co-op. That's the game's behavior, not this plugin's. Players 5+ can only join once the reservation is gone, by direct connect (`connect <ip>`) or the server browser.
+
+| Value | What the plugin does | Use it when |
+|---|---|---|
+| `0` | Nothing. Reservations work as in the unmodded game, so a lobby-started game stays at 4 players. | You want stock behavior: a lobby-started game is only for the lobby's party. |
+| `1` (default) | Lets lobbies reserve the server as usual. When the 4th human of a lobby has connected (8th in versus), it removes the reservation and sets `sv_allow_lobby_connect_only 0`, so more players can connect directly. While the server is reserved with free slots it sends a master-server heartbeat every 30 seconds so matchmaking fills it sooner. When the last human leaves, it removes any reservation and puts `sv_allow_lobby_connect_only` back to its previous value. | Most servers: players can start from the lobby, and friends join by direct connect or the browser. |
+| `2` | Sets L4DToolZ's `sv_force_unreserved 1`: the server never accepts a lobby reservation, and players can't be matched to it from the lobby. | The server is only reached by direct connect or the browser. |
+
+`sm_l4d2mp_status` shows the mode and whether the server is reserved right now (`l4d2mp lobby mode=1 reserved=0`). Like every setting, the mode is read once at server start; it takes effect when the first map's configs have run, which on an empty, hibernating server is when the first player connects. The values the plugin changes are restored when it unloads.
 
 ## Commands
 
 | Command | Who | Purpose |
 |---|---|---|
 | `!join`, `!js` | players | Join the survivor team from spectator, spawning a bot to take over if needed. |
-| `sm_l4d2mp_status` | admin / console | Version, Left4DHooks version, `sv_maxplayers`, slot budget, number of memory patches applied, lobby state, the state of every module, and settings changed since start (`pending`). |
+| `sm_l4d2mp_status` | admin / console | Version, Left4DHooks version, `sv_maxplayers` and `sv_visiblemaxplayers`, slot budget, number of memory patches applied, lobby state, the state of every module, and settings changed since start (`pending`). |
 | `sm_l4d2mp_addbot [count]` | admin (`ADMFLAG_CHEATS`), console | Spawn extra survivor bots (testing). They stay until someone takes them over. |
 
 ## Incompatible plugins

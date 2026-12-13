@@ -117,7 +117,6 @@ public void OnMapStart()
 		Guard_CheckMidSession();
 		if (g_bMP_Running)
 		{
-			Toolz_OnMapStart();
 			Modules_OnMapStart();
 		}
 	}
@@ -139,6 +138,7 @@ public void OnConfigsExecuted()
 		{
 			// Re-apply the frozen values a map's server.cfg may have overwritten.
 			MP_GameCvar_Reassert();
+			Toolz_Check();
 			Modules_OnConfigsExecuted();
 		}
 		return;
@@ -151,7 +151,7 @@ public void OnConfigsExecuted()
 	g_bMP_Running = MP_Config_GetBool("l4d2mp_enable");
 	if (g_bMP_Running)
 	{
-		Toolz_Apply();
+		Toolz_Check();
 		MP_GameCvar_SetInt("precache_all_survivors", 1); // both survivor sets on one map
 	}
 	Modules_EnableAll();
@@ -178,10 +178,19 @@ static void MP_LogStartupSummary()
 		return;
 	}
 
-	char modules[640];
+	char modules[640], maxPlayers[32];
 	Modules_FormatSummary(modules, sizeof(modules));
-	MP_Log("core", "%s started (Left4DHooks %s): %s; %d memory patches applied; sv_maxplayers %d; survivor limit %d",
-		PLUGIN_VERSION, l4dh, modules, MP_Patch_CountApplied(), MP_Config_GetInt("l4d2mp_max_players"),
+	int max = Toolz_GetMaxPlayers();
+	if (max >= 0)
+	{
+		IntToString(max, maxPlayers, sizeof(maxPlayers));
+	}
+	else
+	{
+		strcopy(maxPlayers, sizeof(maxPlayers), max == -1 ? "not set" : "?");
+	}
+	MP_Log("core", "%s started (Left4DHooks %s): %s; %d memory patches applied; sv_maxplayers %s; survivor limit %d",
+		PLUGIN_VERSION, l4dh, modules, MP_Patch_CountApplied(), maxPlayers,
 		MP_IsModuleActive(Module_Slots) ? g_Slots_iMaxSurvivors : 4);
 }
 

@@ -31,7 +31,6 @@ void MP_Config_Init()
 	// User settings (README "Configuration"). Module enable switches
 	// (l4d2mp_fix_<id>) are created by Modules_Register.
 	MP_Config_Create("l4d2mp_enable", "1", "Master switch. 0 = load the plugin but enable no module.", true, 0.0, true, 1.0);
-	MP_Config_Create("l4d2mp_max_players", "8", "Maximum human players. Applied to L4DToolZ sv_maxplayers and to sv_visiblemaxplayers.", true, 1.0, true, 31.0);
 	MP_Config_Create("l4d2mp_survivor_limit", "8", "Maximum survivors (humans + bots). Players beyond this spectate.", true, 4.0, true, 31.0);
 	MP_Config_Create("l4d2mp_min_survivors", "4", "Survivors present at round start; bots fill the gap. Surplus bots above this are removed.", true, 1.0, true, 31.0);
 	MP_Config_Create("l4d2mp_lobby", "1", "0 = leave lobby reservation alone, 1 = remove it once the lobby is full, 2 = never reserve (L4DToolZ sv_force_unreserved).", true, 0.0, true, 2.0);
