@@ -12,6 +12,15 @@ The usual setup means collecting about 25 plugins, 5 extensions and a dozen cvar
 
 Every fix is a separate module. If a game update breaks a module's signature, only that module turns off, with a clear message in the log and in `sm_l4d2mp_status`. The rest of the plugin keeps working.
 
+## Supported modes and limits
+
+- **Supported:** co-op, realism, survival, and mutations based on them.
+- **Not yet:** versus/scavenge with more than four players per team, and Windows servers.
+- The engine limit is 32 clients; L4DToolZ recommends 31. "8+ players" means humans, and every survivor or infected bot also uses a slot.
+- When every client slot is taken and a map spawns a scripted tank (The Sacrifice's train tank, for example), the `map_tank` module kicks a special-infected bot (a dead one if possible) to free a slot, then spawns the tank. Without this the map can't be finished.
+- `target_replace` needs the optional Actions extension. With it, common infected, witches, smokers and boomers switch to the replacement when a bot and a player swap; there are no per-class settings.
+- Players joining through the in-game lobby can only fill it to four (co-op). Players 5+ join by direct connect or the server browser after the reservation is removed (`l4d2mp_lobby`).
+
 ## Requirements
 
 | Requirement | Version | Notes |
@@ -27,59 +36,25 @@ Every fix is a separate module. If a game update breaks a module's signature, on
 
 ## Installation
 
-1. **Install L4DToolZ.** Download `l4dtoolz-<version>-main.zip` from the [L4DToolZ releases](https://github.com/lakwsh/l4dtoolz/releases) and extract `l4dtoolz.so` and `l4dtoolz.vdf` into `left4dead2/addons/`. The `2155` archive is for special servers; don't use it.
-2. **Install Left4DHooks** if it isn't already installed. Download the current release from the [Left4DHooks thread](https://forums.alliedmods.net/showthread.php?t=321696) and extract its `addons/sourcemod/` folders (`plugins`, `gamedata`, `data`) into `left4dead2/addons/sourcemod/`.
-3. **Install this plugin.** Download `l4d2-moreplayers-<version>.zip` from this repo's releases and extract it into `left4dead2/`. It contains:
+1. **Remove the plugins this one replaces.** See [Incompatible plugins](#incompatible-plugins): the plugin refuses to start while any of them is loaded.
+2. **Install L4DToolZ.** Download `l4dtoolz-<version>-main.zip` from the [L4DToolZ releases](https://github.com/lakwsh/l4dtoolz/releases) and extract `l4dtoolz.so` and `l4dtoolz.vdf` into `left4dead2/addons/`. The `2155` archive is for special servers; don't use it.
+3. **Install Left4DHooks** if it isn't already installed. Download the current release from the [Left4DHooks thread](https://forums.alliedmods.net/showthread.php?t=321696) and extract its `addons/sourcemod/` folders (`plugins`, `gamedata`, `data`) into `left4dead2/addons/sourcemod/`.
+4. **Install this plugin.** Download `l4d2-moreplayers-<version>.zip` from this repo's releases and extract it into `left4dead2/`. Use a stable release; versions ending in `-dev.N` are prereleases for testing. It contains:
    ```
    addons/sourcemod/plugins/l4d2_moreplayers.smx
    addons/sourcemod/gamedata/l4d2_moreplayers.txt
    addons/sourcemod/translations/l4d2_moreplayers.phrases.txt
    addons/sourcemod/scripting/…            (source, GPL)
    ```
-4. **Raise the client limit at launch.** Add this to the server's command line:
+5. **Raise the client limit at launch.** Add this to the server's command line:
    ```
    +sv_setmax 31
    ```
    L4DToolZ recommends 31 as the maximum because 32 has crashed servers since The Last Stand update. Survivor bots, special-infected bots and spectators each use a slot, so leave headroom. [Configuration](#configuration) explains how slots are counted.
-5. **Start the server once.** It generates `cfg/sourcemod/l4d2_moreplayers.cfg`. Set `l4d2mp_max_players`, then restart the server (settings are read only at server start).
-6. **Check:** run `sm_l4d2mp_status` in the server console. Every module should show `active`; if one shows `unavailable`, the line explains why. If the plugin refused to start, `sm plugins list` and the SourceMod error log say why (usually a conflicting plugin, or L4DToolZ or Left4DHooks missing or out of date).
+6. **Start the server once.** It generates `cfg/sourcemod/l4d2_moreplayers.cfg`. Set `l4d2mp_max_players`, then restart the server (settings are read only at server start).
+7. **Check:** run `sm_l4d2mp_status` in the server console. Every module should show `active`; if one shows `unavailable`, the line explains why. If the plugin refused to start, `sm plugins list` and the SourceMod error log say why (usually a conflicting plugin, or L4DToolZ or Left4DHooks missing or out of date).
 
-### Building from source
-
-```bash
-make            # downloads the pinned SourceMod compiler, builds build/package/
-make package    # build/l4d2-moreplayers-<version>.zip
-make check      # gamedata key check + compile with warnings as errors
-```
-
-You can also compile `scripting/l4d2_moreplayers.sp` directly with `spcomp`. Put `scripting/include` (which contains the pinned Left4DHooks and Actions includes) on the include path, then install the `.smx` with the gamedata and translation files from this repository.
-
-### Releases and versioning
-
-Releases are built and published by GitHub Actions with [semantic-release](https://semantic-release.gitbook.io/). The version comes from the [Conventional Commits](https://www.conventionalcommits.org/) messages since the last release, and `CHANGELOG.md` is generated from them.
-
-| Branch | Publishes | Example |
-|---|---|---|
-| `dev` | a **prerelease** on every push with a releasable commit | `0.2.0-dev.3` |
-| `main` | a **stable release** when the `dev` → `main` pull request is merged | `0.2.0` |
-
-| Commit | Version bump |
-|---|---|
-| `fix(…)`, `perf(…)`, `revert`, `chore(gamedata): …` | patch |
-| `feat(…)` | minor |
-| `feat!:` / `BREAKING CHANGE:` footer | major (moves 0.x to 1.0.0) |
-| `docs`, `ci`, `build`, `refactor`, `test`, other `chore` | none |
-
-Work flows `feature branch → dev → main`. Each push to `dev` opens or updates one `dev` → `main` pull request. Merge it with **Create a merge commit** (not squash or rebase), so the original commit messages reach `main`. After a stable release, `main` is merged back into `dev` automatically.
-
-Every release attaches `l4d2-moreplayers-<version>.zip`, and the plugin reports the same version in `l4d2mp_version`. Prereleases are marked as such on the releases page; servers should run stable releases.
-
-Repository setup for maintainers:
-
-- **`REPOSITORY_PUSH_ACCESS` secret** (optional, recommended): a fine-grained token with *Contents* and *Pull requests* write access. Without it the workflows use `GITHUB_TOKEN`, which can't push the release commit to a protected `main`, and its pull requests don't trigger the build workflow. With `GITHUB_TOKEN`, enable *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*.
-- **`SM_URL` variable** (optional): an exact SourceMod tarball URL for release builds. Without it, releases use the compiler pinned in `release.yml`.
-- The root commit is tagged `v0.0.0` as the version baseline, so the first release is `0.1.0` rather than `1.0.0`. Push it once with `git push origin v0.0.0`; the release workflow stops with an error while no `v*` tag exists. Every later tag is created by the workflow.
-- Release tooling runs on Node 26 with pnpm (`pnpm install`, then `pnpm exec semantic-release --dry-run` to preview the next version locally).
+To build the plugin yourself, see [CONTRIBUTING.md](CONTRIBUTING.md#building-from-source).
 
 ## Configuration
 
@@ -107,7 +82,7 @@ The plugin also sets `precache_all_survivors 1`, which mixed survivor sets need.
 
 **Slot budget.** `sv_setmax` must cover humans + extra survivor bots + special-infected bots + spare. With `l4d2mp_max_players 8` the default `+sv_setmax 31` leaves plenty. If the budget is too small, `sm_l4d2mp_status` warns about it.
 
-### Commands
+## Commands
 
 | Command | Who | Purpose |
 |---|---|---|
@@ -131,15 +106,6 @@ Left4DHooks is required and stays. Source Scramble and Actions are fine to keep 
 Memory patches are verified byte by byte before they are written and are restored when the plugin unloads.
 
 Plugins are recognised by file name, plugin name and the cvars or commands they register, and patch sites already modified by another plugin are detected too. A plugin that hooks the same game functions under a different identity can't be detected. If you hit a bug, include the output of `sm plugins list` in the report: an unlisted conflict gets added to the list in the next release. There's no setting to bypass the check.
-
-## Supported modes and limits
-
-- **Supported:** co-op, realism, survival, and mutations based on them.
-- **Not yet:** versus/scavenge with more than four players per team, and Windows servers.
-- The engine limit is 32 clients; L4DToolZ recommends 31. "8+ players" means humans, and every survivor or infected bot also uses a slot.
-- When every client slot is taken and a map spawns a scripted tank (The Sacrifice's train tank, for example), the `map_tank` module kicks a special-infected bot (a dead one if possible) to free a slot, then spawns the tank. Without this the map can't be finished.
-- `target_replace` needs the optional Actions extension. With it, common infected, witches, smokers and boomers switch to the replacement when a bot and a player swap; there are no per-class settings.
-- Players joining through the in-game lobby can only fill it to four (co-op). Players 5+ join by direct connect or the server browser after the reservation is removed (`l4d2mp_lobby`).
 
 ## Credits
 
