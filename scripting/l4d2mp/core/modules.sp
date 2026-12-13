@@ -41,6 +41,15 @@ enum ModuleId
 	Module_UpgradePack,
 	Module_ChargerCollision,
 	Module_WitchTarget,
+	Module_RescueVehicle,
+	Module_TriggerFlow,
+	Module_VocalizeModel,
+	Module_FinaleStart,
+	Module_Changelevel,
+	Module_TransitionInfo,
+	Module_CharacterMixed,
+	Module_MapTank,
+	Module_TargetReplace,
 	Module_Count
 }
 
@@ -95,6 +104,15 @@ void Modules_Init()
 	Modules_Register(Module_UpgradePack, "upgrade_pack", "l4d_both_fixUpgradePack 1.0h");
 	Modules_Register(Module_ChargerCollision, "charger_collision", "Charger_Collision_patch 2.0.1");
 	Modules_Register(Module_WitchTarget, "witch_target", "Witch_Target_patch 1.4");
+	Modules_Register(Module_RescueVehicle, "rescue_vehicle", "l4d2_rescue_vehicle_multi 1.2h");
+	Modules_Register(Module_TriggerFlow, "trigger_flow", "l4d2_trigger_flow_fix 1.0h");
+	Modules_Register(Module_VocalizeModel, "vocalize_model", "l4d2_vocalizebasedmodel 1.0h");
+	Modules_Register(Module_FinaleStart, "finale_start", "l4d_forcefinalestart_fix 1.0");
+	Modules_Register(Module_Changelevel, "changelevel", "l4d2_fix_changelevel 1.3");
+	Modules_Register(Module_TransitionInfo, "transition_info", "l4d2_transition_info_fix 1.0.2", Module_Changelevel);
+	Modules_Register(Module_CharacterMixed, "character_mixed", "l4d2_fix_character_mixed 1.7.1");
+	Modules_Register(Module_MapTank, "map_tank", "l4d2_maptankfix 1.6 + spawn_infected_nolimit 1.6h");
+	Modules_Register(Module_TargetReplace, "target_replace", "l4d_fix_target_replace 1.3", MODULE_NONE, MODFLAG_NEEDS_ACTIONS);
 }
 
 stock void Modules_Register(ModuleId module, const char[] id, const char[] upstream, ModuleId dependsOn = MODULE_NONE, int flags = 0)
@@ -254,6 +272,15 @@ static bool Modules_CallSetup(ModuleId module, GameData gd, char[] error, int ma
 		case Module_UpgradePack: return UpgradePack_Setup(gd, error, maxlen);
 		case Module_ChargerCollision: return ChargerCollision_Setup(gd, error, maxlen);
 		case Module_WitchTarget: return WitchTarget_Setup(gd, error, maxlen);
+		case Module_RescueVehicle: return RescueVehicle_Setup(gd, error, maxlen);
+		case Module_TriggerFlow: return TriggerFlow_Setup(gd, error, maxlen);
+		case Module_VocalizeModel: return VocalizeModel_Setup(gd, error, maxlen);
+		case Module_FinaleStart: return FinaleStart_Setup(gd, error, maxlen);
+		case Module_Changelevel: return Changelevel_Setup(gd, error, maxlen);
+		case Module_TransitionInfo: return TransitionInfo_Setup(gd, error, maxlen);
+		case Module_CharacterMixed: return CharacterMixed_Setup(gd, error, maxlen);
+		case Module_MapTank: return MapTank_Setup(gd, error, maxlen);
+		case Module_TargetReplace: return TargetReplace_Setup(gd, error, maxlen);
 		default:
 		{
 			FormatEx(error, maxlen, "no setup handler for module index %d (bug)", view_as<int>(module));
@@ -280,6 +307,15 @@ static bool Modules_CallEnable(ModuleId module, char[] error, int maxlen)
 		case Module_UpgradePack: return UpgradePack_Enable(error, maxlen);
 		case Module_ChargerCollision: return ChargerCollision_Enable(error, maxlen);
 		case Module_WitchTarget: return WitchTarget_Enable(error, maxlen);
+		case Module_RescueVehicle: return RescueVehicle_Enable(error, maxlen);
+		case Module_TriggerFlow: return TriggerFlow_Enable(error, maxlen);
+		case Module_VocalizeModel: return VocalizeModel_Enable(error, maxlen);
+		case Module_FinaleStart: return FinaleStart_Enable(error, maxlen);
+		case Module_Changelevel: return Changelevel_Enable(error, maxlen);
+		case Module_TransitionInfo: return TransitionInfo_Enable(error, maxlen);
+		case Module_CharacterMixed: return CharacterMixed_Enable(error, maxlen);
+		case Module_MapTank: return MapTank_Enable(error, maxlen);
+		case Module_TargetReplace: return TargetReplace_Enable(error, maxlen);
 		default:
 		{
 			FormatEx(error, maxlen, "no enable handler for module index %d (bug)", view_as<int>(module));
@@ -295,12 +331,18 @@ void Modules_OnMapStart()
 {
 	if (MP_IsModuleActive(Module_Slots)) Slots_OnMapStart();
 	if (MP_IsModuleActive(Module_UpgradePack)) UpgradePack_OnMapStart();
+	if (MP_IsModuleActive(Module_TriggerFlow)) TriggerFlow_OnMapStart();
+	if (MP_IsModuleActive(Module_VocalizeModel)) VocalizeModel_OnMapStart();
+	if (MP_IsModuleActive(Module_FinaleStart)) FinaleStart_OnMapStart();
+	if (MP_IsModuleActive(Module_MapTank)) MapTank_OnMapStart();
 }
 
 void Modules_OnMapEnd()
 {
 	if (MP_IsModuleActive(Module_Slots)) Slots_OnMapEnd();
 	if (MP_IsModuleActive(Module_Lobby)) Lobby_OnMapEnd();
+	if (MP_IsModuleActive(Module_TransitionInfo)) TransitionInfo_OnMapEnd();
+	if (MP_IsModuleActive(Module_CharacterMixed)) CharacterMixed_OnMapEnd();
 }
 
 // Every OnConfigsExecuted after the first (the first one enables the modules).
@@ -322,12 +364,14 @@ void Modules_OnClientPostAdminCheck(int client)
 void Modules_OnClientPutInServer(int client)
 {
 	if (MP_IsModuleActive(Module_ChargerCollision)) ChargerCollision_OnClientPutInServer(client);
+	if (MP_IsModuleActive(Module_VocalizeModel)) VocalizeModel_OnClientPutInServer(client);
 }
 
 void Modules_OnClientDisconnect(int client)
 {
 	if (MP_IsModuleActive(Module_Slots)) Slots_OnClientDisconnect(client);
 	if (MP_IsModuleActive(Module_UpgradePack)) UpgradePack_OnClientDisconnect(client);
+	if (MP_IsModuleActive(Module_VocalizeModel)) VocalizeModel_OnClientDisconnect(client);
 }
 
 void Modules_OnEntityCreated(int entity, const char[] classname)
@@ -336,6 +380,10 @@ void Modules_OnEntityCreated(int entity, const char[] classname)
 	if (MP_IsModuleActive(Module_InputKill)) InputKill_OnEntityCreated(entity, classname);
 	if (MP_IsModuleActive(Module_Defib)) Defib_OnEntityCreated(entity, classname);
 	if (MP_IsModuleActive(Module_UpgradePack)) UpgradePack_OnEntityCreated(entity, classname);
+	if (MP_IsModuleActive(Module_RescueVehicle)) RescueVehicle_OnEntityCreated(entity, classname);
+	if (MP_IsModuleActive(Module_VocalizeModel)) VocalizeModel_OnEntityCreated(entity, classname);
+	if (MP_IsModuleActive(Module_FinaleStart)) FinaleStart_OnEntityCreated(entity, classname);
+	if (MP_IsModuleActive(Module_MapTank)) MapTank_OnEntityCreated(entity, classname);
 }
 
 // Modules are enabled at the first OnConfigsExecuted, after the first map's entities
@@ -396,3 +444,12 @@ void Modules_PrintExtraStatus(int client)
 #include "l4d2mp/fixes/upgrade_pack.sp"
 #include "l4d2mp/fixes/charger_collision.sp"
 #include "l4d2mp/fixes/witch_target.sp"
+#include "l4d2mp/fixes/rescue_vehicle.sp"
+#include "l4d2mp/fixes/trigger_flow.sp"
+#include "l4d2mp/fixes/vocalize_model.sp"
+#include "l4d2mp/fixes/finale_start.sp"
+#include "l4d2mp/fixes/changelevel.sp"
+#include "l4d2mp/fixes/transition_info.sp"
+#include "l4d2mp/fixes/character_mixed.sp"
+#include "l4d2mp/fixes/map_tank.sp"
+#include "l4d2mp/fixes/target_replace.sp"

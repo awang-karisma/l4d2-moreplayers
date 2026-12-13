@@ -96,7 +96,8 @@ Remove before installing:
 - every original plugin it replaces (`l4dmultislots`, `l4d_CreateSurvivorBot`, `l4d_unreservelobby`, `Defib_Fix`, `l4d_survivor_identity_fix` and the rest in [CREDITS.md](CREDITS.md));
 - other survivor or slot managers: Bebop, SuperVersus, ABM, Bots Control in Coop;
 - lobby managers such as `l4d2_rmc`, and character managers that change survivor identities;
-- other upgrade pack fixes (`l4d2_upgradepackfix`, `l4d2_upgrade_block`).
+- other upgrade pack fixes (`l4d2_upgradepackfix`, `l4d2_upgrade_block`);
+- `spawn_infected_nolimit`: the `map_tank` module includes its tank-spawn code, so its admin spawn commands (`sm_dzspawn`, `sm_mdzs`) go away with it.
 
 Left4DHooks is required and stays. Source Scramble and Actions are fine to keep for other plugins. Plugins that listen for Defib_Fix's `L4D2_OnSurvivorDeathModelCreated` forward keep working: the `defib` module fires it.
 
@@ -109,6 +110,8 @@ Plugins are recognised by file name, plugin name and the cvars or commands they 
 - **Supported:** co-op, realism, survival, and mutations based on them.
 - **Not yet:** versus/scavenge with more than four players per team, and Windows servers.
 - The engine limit is 32 clients; L4DToolZ recommends 31. "8+ players" means humans, and every survivor or infected bot also uses a slot.
+- When every client slot is taken and a map spawns a scripted tank (The Sacrifice's train tank, for example), the `map_tank` module kicks a special-infected bot (a dead one if possible) to free a slot, then spawns the tank. Without this the map can't be finished.
+- `target_replace` needs the optional Actions extension. With it, common infected, witches, smokers and boomers switch to the replacement when a bot and a player swap; there are no per-class settings.
 - Players joining through the in-game lobby can only fill it to four (co-op). Players 5+ join by direct connect or the server browser after the reservation is removed (`l4d2mp_lobby`).
 
 ## Credits

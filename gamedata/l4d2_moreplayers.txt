@@ -251,6 +251,107 @@
 					}
 				}
 			}
+
+			// ---- changelevel (l4d2_fix_changelevel.txt 1.3) ----
+			"l4d2mp::CVEngineServer::ChangeLevel"
+			{
+				"signature"	"CVEngineServer::ChangeLevel"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"ignore"
+				"arguments"
+				{
+					"map"
+					{
+						"type"	"charptr"
+					}
+					"reason"
+					{
+						"type"	"charptr"
+					}
+				}
+			}
+
+			// ---- transition_info (l4d2_transition_info_fix.txt 1.0.2) ----
+			"l4d2mp::InfoChangelevel::ChangeLevelNow"
+			{
+				"signature"	"InfoChangelevel::ChangeLevelNow"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"address"
+			}
+
+			// ---- character_mixed (l4d2_fix_character_mixed.txt 1.7.1). GetPlayerByCharacter
+			// is shared with defib (same definition upstream). ----
+			"l4d2mp::CL4D1SurvivorSpawn::InputSpawnSurvivor"
+			{
+				"signature"	"CL4D1SurvivorSpawn::InputSpawnSurvivor"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"entity"
+				"arguments"
+				{
+					"inputdata_t &"
+					{
+						"type"	"objectptr"
+					}
+				}
+			}
+			"l4d2mp::CTerrorPlayer::GetCharacterDisplayName"
+			{
+				"signature"	"CTerrorPlayer::GetCharacterDisplayName"
+				"callconv"	"thiscall"
+				"return"	"charptr"
+				"this"		"entity"
+			}
+			"l4d2mp::CGlobalEntityList::FindEntityByName"
+			{
+				"signature"	"CGlobalEntityList::FindEntityByName"
+				"callconv"	"thiscall"
+				"return"	"cbaseentity"
+				"this"		"ignore"
+				"arguments"
+				{
+					"pStartEntity"
+					{
+						"type"	"cbaseentity"
+					}
+					"szName"
+					{
+						"type"	"charptr"
+					}
+					"pSearchingEntity"
+					{
+						"type"	"cbaseentity"
+					}
+					"pActivator"
+					{
+						"type"	"cbaseentity"
+					}
+					"pCaller"
+					{
+						"type"	"cbaseentity"
+					}
+					"pFilter"
+					{
+						"type"	"int"
+					}
+				}
+			}
+			"l4d2mp::CDirector::OnForceSurvivorPositions"
+			{
+				"signature"	"CDirector::OnForceSurvivorPositions"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"ignore"
+				"arguments"
+				{
+					"survivors"
+					{
+						"type"	"objectptr"
+					}
+				}
+			}
 		}
 
 		"Offsets"
@@ -275,6 +376,28 @@
 			"m_iUpgradePackCanUseCount"
 			{
 				"linux"		"5196"
+			}
+
+			// ---- vocalize_model, finale_start, map_tank: CBaseEntity::AcceptInput vtable index
+			// (l4d2_vocalizebasedmodel.txt 1.0h; the others read it from Left4DHooks' gamedata,
+			// which has the same value). ----
+			"CBaseEntity::AcceptInput"
+			{
+				"linux"		"45"
+			}
+
+			// ---- changelevel (l4d2_fix_changelevel.txt): CDirector members ----
+			"CDirector::m_mapDurationTimer"
+			{
+				"linux"		"936"
+			}
+			"CDirector::m_flTotalMissionElaspedTime"
+			{
+				"linux"		"944"
+			}
+			"CDirector::m_szOriginalMap"
+			{
+				"linux"		"948"
 			}
 		}
 
@@ -304,6 +427,32 @@
 				{
 					"signature"	"CTerrorPlayer::TransitionRestore"
 					"read"		"593"
+				}
+			}
+
+			// ---- changelevel (l4d2_fix_changelevel.txt) ----
+			"CDirector::m_isTransitioning"
+			{
+				"linux"
+				{
+					"signature"	"CDirector::OnBeginTransition"
+					"read"		"14"
+				}
+			}
+			"s_landmarkName"
+			{
+				"linux"
+				{
+					"signature"	"InfoChangelevel::StartChangeLevel"
+					"read"		"88"
+				}
+			}
+			"s_landmarkPosition"
+			{
+				"linux"
+				{
+					"signature"	"InfoChangelevel::StartChangeLevel"
+					"read"		"190"
 				}
 			}
 		}
@@ -439,6 +588,81 @@
 			{
 				"library"	"server"
 				"linux"		"@_ZNK11WitchAttack9GetVictimEv"
+			}
+
+			// ---- changelevel (l4d2_fix_changelevel.txt). TheDirector comes from Left4DHooks ----
+			"CDirector::ClearTeamScores"
+			{
+				"library"	"server"
+				"linux"		"@_ZN9CDirector15ClearTeamScoresEb"
+			}
+			"CDirector::OnBeginTransition"
+			{
+				"library"	"server"
+				"linux"		"@_ZN9CDirector17OnBeginTransitionEb"
+			}
+			"CTerrorGameRules::OnBeginChangeLevel"
+			{
+				"library"	"server"
+				"linux"		"@_ZN16CTerrorGameRules18OnBeginChangeLevelEPKc"
+			}
+			"CVEngineServer::ChangeLevel"
+			{
+				"library"	"engine"
+				"linux"		"@_ZN14CVEngineServer11ChangeLevelEPKcS1_"
+			}
+			"InfoChangelevel::StartChangeLevel"
+			{
+				"library"	"server"
+				"linux"		"@_ZN15InfoChangelevel16StartChangeLevelEPK10Checkpoint"
+			}
+
+			// ---- transition_info (l4d2_transition_info_fix.txt: "ChangeLevelNow", "ServerShutdown").
+			// The director address comes from Left4DHooks ----
+			"InfoChangelevel::ChangeLevelNow"
+			{
+				"library"	"server"
+				"linux"		"@_ZN15InfoChangelevel14ChangeLevelNowEv"
+			}
+			"CDirector::OnServerShutdown"
+			{
+				"library"	"server"
+				"linux"		"@_ZN9CDirector16OnServerShutdownEv"
+			}
+
+			// ---- character_mixed (l4d2_fix_character_mixed.txt). GetMissionInfo comes from
+			// Left4DHooks (POINTER_MISSIONINFO) ----
+			"CL4D1SurvivorSpawn::InputSpawnSurvivor"
+			{
+				"library"	"server"
+				"linux"		"@_ZN18CL4D1SurvivorSpawn18InputSpawnSurvivorER11inputdata_t"
+			}
+			"CTerrorPlayer::GetCharacterDisplayName"
+			{
+				"library"	"server"
+				"linux"		"@_ZN13CTerrorPlayer23GetCharacterDisplayNameEv"
+			}
+			"CGlobalEntityList::FindEntityByName"
+			{
+				"library"	"server"
+				"linux"		"@_ZN17CGlobalEntityList16FindEntityByNameEP11CBaseEntityPKcS1_S1_S1_P17IEntityFindFilter"
+			}
+			"CDirector::OnForceSurvivorPositions"
+			{
+				"library"	"server"
+				"linux"		"@_ZN9CDirector24OnForceSurvivorPositionsERK10CUtlVectorIP13CTerrorPlayer10CUtlMemoryIS2_iEE"
+			}
+			"KeyValues::GetInt"
+			{
+				"library"	"server"
+				"linux"		"@_ZN9KeyValues6GetIntEPKci"
+			}
+
+			// ---- map_tank (spawn_infected_nolimit.txt 1.6h, Linux symbol) ----
+			"NextBotCreatePlayerBot<Tank>"
+			{
+				"library"	"server"
+				"linux"		"@_Z22NextBotCreatePlayerBotI4TankEPT_PKc"
 			}
 		}
 
