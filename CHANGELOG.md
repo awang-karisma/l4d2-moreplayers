@@ -10,6 +10,12 @@ the development history, which records the milestones built before 0.1.0.
 Each module tracks one upstream plugin version; see [CREDITS.md](CREDITS.md) for authors
 and links. An upstream sync is committed as `feat(<module>): sync with <plugin> <version>`.
 
+## [0.1.0-dev.3](https://github.com/awang-karisma/l4d2-moreplayers/compare/v0.1.0-dev.2...v0.1.0-dev.3) (2026-12-13)
+
+### Bug Fixes
+
+* **core:** leave sv_maxplayers to server.cfg and document l4d2mp_lobby ([05bc300](https://github.com/awang-karisma/l4d2-moreplayers/commit/05bc300cf439dd9db58ba974a448c146dbb493a6))
+
 ## [0.1.0-dev.2](https://github.com/awang-karisma/l4d2-moreplayers/compare/v0.1.0-dev.1...v0.1.0-dev.2) (2026-12-13)
 
 ### Features
