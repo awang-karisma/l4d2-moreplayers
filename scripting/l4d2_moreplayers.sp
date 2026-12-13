@@ -165,6 +165,14 @@ public void OnClientConnected(int client)
 	}
 }
 
+public void OnClientPutInServer(int client)
+{
+	if (g_bMP_Running)
+	{
+		Modules_OnClientPutInServer(client);
+	}
+}
+
 public void OnClientPostAdminCheck(int client)
 {
 	if (g_bMP_Running)
@@ -189,10 +197,22 @@ public void OnEntityCreated(int entity, const char[] classname)
 	}
 }
 
+public void OnEntityDestroyed(int entity)
+{
+	if (g_bMP_Running)
+	{
+		Modules_OnEntityDestroyed(entity);
+	}
+}
+
 public void OnPluginEnd()
 {
 	// The only undo path: memory patches and game cvars the plugin changed.
 	// Detours, hooks, timers and commands are released by SourceMod.
+	if (g_bMP_Running)
+	{
+		Modules_OnPluginEnd();
+	}
 	MP_Patch_RestoreAll();
 	MP_GameCvar_RestoreAll();
 }

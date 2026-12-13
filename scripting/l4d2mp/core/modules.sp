@@ -33,6 +33,14 @@ enum ModuleId
 	Module_SurvivorAfk,
 	Module_SurvivorIdentity,
 	Module_FullSlotReplace,
+	Module_CommandBuffer,
+	Module_LadderPatch,
+	Module_InputKill,
+	Module_TransitionRestore,
+	Module_Defib,
+	Module_UpgradePack,
+	Module_ChargerCollision,
+	Module_WitchTarget,
 	Module_Count
 }
 
@@ -79,6 +87,14 @@ void Modules_Init()
 	Modules_Register(Module_SurvivorAfk, "survivor_afk", "Survivor AFK Fix 1.0.4");
 	Modules_Register(Module_SurvivorIdentity, "survivor_identity", "Survivor Identity Fix 1.7b");
 	Modules_Register(Module_FullSlotReplace, "full_slot_replace", "l4d_full_slot_bot_replace_fix 1.1h");
+	Modules_Register(Module_CommandBuffer, "command_buffer", "command_buffer 2.11");
+	Modules_Register(Module_LadderPatch, "ladder_patch", "l4d2_ladder_patch 1.1");
+	Modules_Register(Module_InputKill, "inputkill", "l4d2_client_inputkill_prevention 1.0");
+	Modules_Register(Module_TransitionRestore, "transition_restore", "transition_restore_fix 1.2.5");
+	Modules_Register(Module_Defib, "defib", "Defib_Fix 2.0.1");
+	Modules_Register(Module_UpgradePack, "upgrade_pack", "l4d_both_fixUpgradePack 1.0h");
+	Modules_Register(Module_ChargerCollision, "charger_collision", "Charger_Collision_patch 2.0.1");
+	Modules_Register(Module_WitchTarget, "witch_target", "Witch_Target_patch 1.4");
 }
 
 stock void Modules_Register(ModuleId module, const char[] id, const char[] upstream, ModuleId dependsOn = MODULE_NONE, int flags = 0)
@@ -230,6 +246,14 @@ static bool Modules_CallSetup(ModuleId module, GameData gd, char[] error, int ma
 		case Module_SurvivorAfk: return SurvivorAfk_Setup(gd, error, maxlen);
 		case Module_SurvivorIdentity: return SurvivorIdentity_Setup(gd, error, maxlen);
 		case Module_FullSlotReplace: return FullSlotReplace_Setup(gd, error, maxlen);
+		case Module_CommandBuffer: return CommandBuffer_Setup(gd, error, maxlen);
+		case Module_LadderPatch: return LadderPatch_Setup(gd, error, maxlen);
+		case Module_InputKill: return InputKill_Setup(gd, error, maxlen);
+		case Module_TransitionRestore: return TransitionRestore_Setup(gd, error, maxlen);
+		case Module_Defib: return Defib_Setup(gd, error, maxlen);
+		case Module_UpgradePack: return UpgradePack_Setup(gd, error, maxlen);
+		case Module_ChargerCollision: return ChargerCollision_Setup(gd, error, maxlen);
+		case Module_WitchTarget: return WitchTarget_Setup(gd, error, maxlen);
 		default:
 		{
 			FormatEx(error, maxlen, "no setup handler for module index %d (bug)", view_as<int>(module));
@@ -248,6 +272,14 @@ static bool Modules_CallEnable(ModuleId module, char[] error, int maxlen)
 		case Module_SurvivorAfk: return SurvivorAfk_Enable(error, maxlen);
 		case Module_SurvivorIdentity: return SurvivorIdentity_Enable(error, maxlen);
 		case Module_FullSlotReplace: return FullSlotReplace_Enable(error, maxlen);
+		case Module_CommandBuffer: return CommandBuffer_Enable(error, maxlen);
+		case Module_LadderPatch: return LadderPatch_Enable(error, maxlen);
+		case Module_InputKill: return InputKill_Enable(error, maxlen);
+		case Module_TransitionRestore: return TransitionRestore_Enable(error, maxlen);
+		case Module_Defib: return Defib_Enable(error, maxlen);
+		case Module_UpgradePack: return UpgradePack_Enable(error, maxlen);
+		case Module_ChargerCollision: return ChargerCollision_Enable(error, maxlen);
+		case Module_WitchTarget: return WitchTarget_Enable(error, maxlen);
 		default:
 		{
 			FormatEx(error, maxlen, "no enable handler for module index %d (bug)", view_as<int>(module));
@@ -262,6 +294,7 @@ static bool Modules_CallEnable(ModuleId module, char[] error, int maxlen)
 void Modules_OnMapStart()
 {
 	if (MP_IsModuleActive(Module_Slots)) Slots_OnMapStart();
+	if (MP_IsModuleActive(Module_UpgradePack)) UpgradePack_OnMapStart();
 }
 
 void Modules_OnMapEnd()
@@ -286,14 +319,37 @@ void Modules_OnClientPostAdminCheck(int client)
 	if (MP_IsModuleActive(Module_Slots)) Slots_OnClientPostAdminCheck(client);
 }
 
+void Modules_OnClientPutInServer(int client)
+{
+	if (MP_IsModuleActive(Module_ChargerCollision)) ChargerCollision_OnClientPutInServer(client);
+}
+
 void Modules_OnClientDisconnect(int client)
 {
 	if (MP_IsModuleActive(Module_Slots)) Slots_OnClientDisconnect(client);
+	if (MP_IsModuleActive(Module_UpgradePack)) UpgradePack_OnClientDisconnect(client);
 }
 
 void Modules_OnEntityCreated(int entity, const char[] classname)
 {
 	if (MP_IsModuleActive(Module_SurvivorAfk)) SurvivorAfk_OnEntityCreated(entity, classname);
+	if (MP_IsModuleActive(Module_InputKill)) InputKill_OnEntityCreated(entity, classname);
+	if (MP_IsModuleActive(Module_Defib)) Defib_OnEntityCreated(entity, classname);
+	if (MP_IsModuleActive(Module_UpgradePack)) UpgradePack_OnEntityCreated(entity, classname);
+}
+
+void Modules_OnEntityDestroyed(int entity)
+{
+	if (MP_IsModuleActive(Module_Defib)) Defib_OnEntityDestroyed(entity);
+	if (MP_IsModuleActive(Module_UpgradePack)) UpgradePack_OnEntityDestroyed(entity);
+}
+
+// Runtime state a module set on game objects (not memory patches or cvars, which
+// core restores itself), undone only where upstream does it too.
+void Modules_OnPluginEnd()
+{
+	if (MP_IsModuleActive(Module_InputKill)) InputKill_OnPluginEnd();
+	if (MP_IsModuleActive(Module_TransitionRestore)) TransitionRestore_OnPluginEnd();
 }
 
 // Module status lines beyond "l4d2mp module ..." (sm_l4d2mp_status).
@@ -308,3 +364,11 @@ void Modules_PrintExtraStatus(int client)
 #include "l4d2mp/fixes/survivor_afk.sp"
 #include "l4d2mp/fixes/survivor_identity.sp"
 #include "l4d2mp/fixes/full_slot_replace.sp"
+#include "l4d2mp/fixes/command_buffer.sp"
+#include "l4d2mp/fixes/ladder_patch.sp"
+#include "l4d2mp/fixes/inputkill.sp"
+#include "l4d2mp/fixes/transition_restore.sp"
+#include "l4d2mp/fixes/defib.sp"
+#include "l4d2mp/fixes/upgrade_pack.sp"
+#include "l4d2mp/fixes/charger_collision.sp"
+#include "l4d2mp/fixes/witch_target.sp"

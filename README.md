@@ -85,7 +85,7 @@ The plugin also sets `precache_all_survivors 1`, which mixed survivor sets need.
 | Command | Who | Purpose |
 |---|---|---|
 | `!join`, `!js` | players | Join the survivor team from spectator, spawning a bot to take over if needed. |
-| `sm_l4d2mp_status` | admin / console | Version, Left4DHooks version, `sv_maxplayers`, slot budget, lobby state, the state of every module, and settings changed since start (`pending`). |
+| `sm_l4d2mp_status` | admin / console | Version, Left4DHooks version, `sv_maxplayers`, slot budget, number of memory patches applied, lobby state, the state of every module, and settings changed since start (`pending`). |
 | `sm_l4d2mp_addbot [count]` | admin (`ADMFLAG_CHEATS`), console | Spawn extra survivor bots (testing). They stay until someone takes them over. |
 
 ## Incompatible plugins
@@ -95,9 +95,12 @@ This plugin replaces the plugins listed under [Credits](#credits) and won't run 
 Remove before installing:
 - every original plugin it replaces (`l4dmultislots`, `l4d_CreateSurvivorBot`, `l4d_unreservelobby`, `Defib_Fix`, `l4d_survivor_identity_fix` and the rest in [CREDITS.md](CREDITS.md));
 - other survivor or slot managers: Bebop, SuperVersus, ABM, Bots Control in Coop;
-- lobby managers such as `l4d2_rmc`, and character managers that change survivor identities.
+- lobby managers such as `l4d2_rmc`, and character managers that change survivor identities;
+- other upgrade pack fixes (`l4d2_upgradepackfix`, `l4d2_upgrade_block`).
 
-Left4DHooks is required and stays. Source Scramble and Actions are fine to keep for other plugins.
+Left4DHooks is required and stays. Source Scramble and Actions are fine to keep for other plugins. Plugins that listen for Defib_Fix's `L4D2_OnSurvivorDeathModelCreated` forward keep working: the `defib` module fires it.
+
+Memory patches are verified byte by byte before they are written and are restored when the plugin unloads.
 
 Plugins are recognised by file name, plugin name and the cvars or commands they register, and patch sites already modified by another plugin are detected too. A plugin that hooks the same game functions under a different identity can't be detected. If you hit a bug, include the output of `sm plugins list` in the report: an unlisted conflict gets added to the list in the next release. There's no setting to bypass the check.
 

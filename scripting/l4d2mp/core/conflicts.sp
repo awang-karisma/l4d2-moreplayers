@@ -56,6 +56,22 @@ static const char g_Guard_Entries[][Guard_FieldCount][64] =
 	{ "replaced", "l4d_survivor_identity_fix", "[L4D1/2] Survivor Identity Fix for 5+ Survivors", "l4d_survivor_identity_fix_version", "", "", "survivor_identity" },
 	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/l4d_full_slot_bot_replace_fix (1.1h), confirmed 2026-12-13
 	{ "replaced", "l4d_full_slot_bot_replace_fix", "[L4D1/2] Fix No Bot Replace Bot", "l4d_full_slot_bot_replace_fix_enable", "", "", "full_slot_replace" },
+	// https://forums.alliedmods.net/showthread.php?t=309656 (2.11), confirmed 2026-12-13 against the upstream/ snapshot
+	{ "replaced", "command_buffer", "[ANY] Command and ConVar - Buffer Overflow Fixer", "command_buffer_version", "", "", "command_buffer" },
+	// https://forums.alliedmods.net/showthread.php?t=336298 (1.1), confirmed 2026-12-13 against the upstream/ snapshot
+	{ "replaced", "l4d2_ladder_patch", "[L4D2] Ladder Server Crash - Patch Fix", "l4d2_ladder_patch_version", "", "", "ladder_patch" },
+	// https://forums.alliedmods.net/showthread.php?t=332860 (1.0), confirmed 2026-12-13 against the upstream/ snapshot
+	{ "replaced", "l4d2_client_inputkill_prevention", "[L4D2] InputKill Kick Prevention", "sm_inputkill_kick_version", "", "", "inputkill" },
+	// https://forums.alliedmods.net/showthread.php?t=336287 (1.2.5), confirmed 2026-12-13 against the upstream/ snapshot
+	{ "replaced", "transition_restore_fix", "Transition Restore Fix", "transition_restore_fix_version", "", "", "transition_restore" },
+	// https://forums.alliedmods.net/showthread.php?t=315483 (2.0.1), confirmed 2026-12-13 against the upstream/ snapshot
+	{ "replaced", "Defib_Fix", "[L4D2]Defib_Fix", "defib_fix_version", "", "Defib_Fix", "defib" },
+	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/l4d_both_fixUpgradePack (1.0h), confirmed 2026-12-13 against the upstream/ snapshot
+	{ "replaced", "l4d_both_fixUpgradePack", "Upgrade Pack Fixes", "l4d_both_fixUpgradePack_denied_sound", "", "", "upgrade_pack" },
+	// https://forums.alliedmods.net/showthread.php?t=315482 (2.0.1), confirmed 2026-12-13 against the upstream/ snapshot
+	{ "replaced", "Charger_Collision_patch", "[L4D2]Charger_Collision_Patch", "charger_collision_patch_version", "", "", "charger_collision" },
+	// https://github.com/LuxLuma/Left-4-fix/tree/master/left%204%20fix/witch/witch_target_patch (1.4), confirmed 2026-12-13 against the upstream/ snapshot
+	{ "replaced", "Witch_Target_patch", "[L4D1/2]Witch_Target_Patch", "witch_target_patch_version", "", "", "witch_target" },
 
 	// --- incompatible: other survivor, slot, lobby and character managers ------------
 	// https://github.com/lakwsh/l4d2_rmc/blob/main/l4d2_rmc.sp (2.2.1), confirmed 2026-12-13.
@@ -67,6 +83,11 @@ static const char g_Guard_Entries[][Guard_FieldCount][64] =
 	// File name abm.smx per the thread's attachment list and hosting guides, 2026-12-13.
 	// Plugin name and cvars not confirmed (the forum refuses automated reads), so file name only.
 	{ "incompatible", "abm", "", "", "", "", "another survivor and slot manager" },
+	//
+	// Other upgrade pack fixes; l4d_both_fixUpgradePack 1.0h refuses to run next to
+	// them (its OnAllPluginsLoaded check, upstream/ snapshot, 2026-12-13). File name only.
+	{ "incompatible", "l4d2_upgradepackfix", "", "", "", "", "another upgrade pack fix" },
+	{ "incompatible", "l4d2_upgrade_block", "", "", "", "", "another upgrade pack fix" },
 	//
 	// Pending (listed by l4dmultislots and the 8+ survivors guide as conflicting, but not
 	// yet confirmed against their source; add once file name, myinfo name and a marker
