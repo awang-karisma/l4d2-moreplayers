@@ -155,6 +155,10 @@ public void OnConfigsExecuted()
 		MP_GameCvar_SetInt("precache_all_survivors", 1); // both survivor sets on one map
 	}
 	Modules_EnableAll();
+	if (g_bMP_Running)
+	{
+		Modules_ReplayExisting();
+	}
 }
 
 public void OnClientConnected(int client)

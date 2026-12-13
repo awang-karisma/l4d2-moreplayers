@@ -338,6 +338,30 @@ void Modules_OnEntityCreated(int entity, const char[] classname)
 	if (MP_IsModuleActive(Module_UpgradePack)) UpgradePack_OnEntityCreated(entity, classname);
 }
 
+// Modules are enabled at the first OnConfigsExecuted, after the first map's entities
+// and any early clients already exist: run those through the created/put-in-server
+// dispatchers once, so per-entity hooks cover the first map too.
+void Modules_ReplayExisting()
+{
+	for (int client = 1; client <= MaxClients; client++)
+	{
+		if (IsClientInGame(client))
+		{
+			Modules_OnClientPutInServer(client);
+		}
+	}
+
+	char classname[64];
+	int maxEntities = GetMaxEntities();
+	for (int entity = MaxClients + 1; entity < maxEntities; entity++)
+	{
+		if (IsValidEntity(entity) && GetEntityClassname(entity, classname, sizeof(classname)))
+		{
+			Modules_OnEntityCreated(entity, classname);
+		}
+	}
+}
+
 void Modules_OnEntityDestroyed(int entity)
 {
 	if (MP_IsModuleActive(Module_Defib)) Defib_OnEntityDestroyed(entity);

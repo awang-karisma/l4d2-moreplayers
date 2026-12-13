@@ -334,6 +334,9 @@ def check_gamedata(rep: Report, sources: dict[Path, str]) -> dict:
         for value, _ in defined[section].values():
             if isinstance(value, list):
                 sig = kv_get(value, "signature")
+                linux = kv_get(value, "linux")
+                if sig is None and isinstance(linux, list):
+                    sig = kv_get(linux, "signature")  # Addresses: "linux" { "signature" ... }
                 if isinstance(sig, str):
                     referenced["Signatures"].add(sig)
                     if sig not in defined["Signatures"]:
