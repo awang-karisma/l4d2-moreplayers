@@ -51,7 +51,7 @@
 public Plugin myinfo =
 {
 	name        = "L4D2 More Players",
-	author      = "l4d2-moreplayers contributors (see CREDITS.md)",
+	author      = "karisma.id (see CREDITS.md)",
 	description = "More than four survivors in co-op, with the fixes 5+ survivor games need",
 	version     = PLUGIN_VERSION,
 	url         = "https://github.com/awang-karisma/l4d2-moreplayers"
@@ -159,6 +159,30 @@ public void OnConfigsExecuted()
 	{
 		Modules_ReplayExisting();
 	}
+
+	MP_LogStartupSummary();
+}
+
+// One line in the server log so a normal start is visible without sm_l4d2mp_status.
+static void MP_LogStartupSummary()
+{
+	char l4dh[32];
+	if (!Deps_GetL4DHVersion(l4dh, sizeof(l4dh)))
+	{
+		strcopy(l4dh, sizeof(l4dh), "?");
+	}
+
+	if (!g_bMP_Running)
+	{
+		MP_Log("core", "%s loaded but inactive (l4d2mp_enable 0); no game settings changed", PLUGIN_VERSION);
+		return;
+	}
+
+	char modules[640];
+	Modules_FormatSummary(modules, sizeof(modules));
+	MP_Log("core", "%s started (Left4DHooks %s): %s; %d memory patches applied; sv_maxplayers %d; survivor limit %d",
+		PLUGIN_VERSION, l4dh, modules, MP_Patch_CountApplied(), MP_Config_GetInt("l4d2mp_max_players"),
+		MP_IsModuleActive(Module_Slots) ? g_Slots_iMaxSurvivors : 4);
 }
 
 public void OnClientConnected(int client)

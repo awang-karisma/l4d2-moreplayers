@@ -52,7 +52,7 @@ Every fix is a separate module. If a game update breaks a module's signature, on
    ```
    L4DToolZ recommends 31 as the maximum because 32 has crashed servers since The Last Stand update. Survivor bots, special-infected bots and spectators each use a slot, so leave headroom. [Configuration](#configuration) explains how slots are counted.
 6. **Start the server once.** It generates `cfg/sourcemod/l4d2_moreplayers.cfg`. Set `l4d2mp_max_players`, then restart the server (settings are read only at server start).
-7. **Check:** run `sm_l4d2mp_status` in the server console. Every module should show `active`; if one shows `unavailable`, the line explains why. If the plugin refused to start, `sm plugins list` and the SourceMod error log say why (usually a conflicting plugin, or L4DToolZ or Left4DHooks missing or out of date).
+7. **Check:** after a normal start the SourceMod log has one line starting `[l4d2mp/core] <version> started`, with the number of active modules. For details, run `sm_l4d2mp_status` in the server console. Every module should show `active`; if one shows `unavailable`, the line explains why. If the plugin refused to start, `sm plugins list` and the SourceMod error log say why (usually a conflicting plugin, or L4DToolZ or Left4DHooks missing or out of date).
 
 To build the plugin yourself, see [CONTRIBUTING.md](CONTRIBUTING.md#building-from-source).
 
@@ -92,7 +92,7 @@ The plugin also sets `precache_all_survivors 1`, which mixed survivor sets need.
 
 ## Incompatible plugins
 
-This plugin replaces the plugins listed under [Credits](#credits) and won't run alongside them, or alongside other survivor or lobby managers. At startup it checks the loaded plugins. If it finds a conflict, it refuses to start and lists **every** plugin to remove in `sm plugins list` and the SourceMod error log. A conflicting plugin loaded later makes it unload itself at the next map.
+This plugin replaces the plugins listed under [Credits](#credits) and won't run alongside them, or alongside other survivor or lobby managers. At startup it checks the loaded plugins. If it finds a conflict, it refuses to start. The SourceMod error log gets one `[l4d2mp/guard]` line per conflicting plugin, with its file name and the reason, and `sm plugins list` shows the file names to remove. A conflicting plugin loaded later makes it unload itself at the next map.
 
 Remove before installing:
 - every original plugin it replaces (`l4dmultislots`, `l4d_CreateSurvivorBot`, `l4d_unreservelobby`, `Defib_Fix`, `l4d_survivor_identity_fix` and the rest in [CREDITS.md](CREDITS.md));

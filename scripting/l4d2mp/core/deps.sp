@@ -40,7 +40,7 @@ void Deps_Check()
 	}
 }
 
-static bool Deps_GetL4DHVersion(char[] buffer, int size)
+bool Deps_GetL4DHVersion(char[] buffer, int size)
 {
 	ConVar cvar = FindConVar(MP_L4DH_VERSION_CVAR);
 	if (cvar == null)

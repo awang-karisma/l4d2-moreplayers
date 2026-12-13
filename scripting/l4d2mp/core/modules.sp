@@ -222,6 +222,41 @@ void Modules_EnableAll()
 	}
 }
 
+// Startup log summary: "22 of 23 modules active; disabled: a; unavailable: b, c".
+void Modules_FormatSummary(char[] buffer, int maxlen)
+{
+	int active = 0;
+	char disabled[256], unavailable[256];
+	for (int i = 0; i < g_Modules_Count; i++)
+	{
+		switch (g_Modules[i].state)
+		{
+			case Module_Active: active++;
+			case Module_Disabled: Modules_AppendId(disabled, sizeof(disabled), g_Modules[i].id);
+			case Module_Unavailable: Modules_AppendId(unavailable, sizeof(unavailable), g_Modules[i].id);
+		}
+	}
+
+	FormatEx(buffer, maxlen, "%d of %d modules active", active, g_Modules_Count);
+	if (disabled[0] != '\0')
+	{
+		Format(buffer, maxlen, "%s; disabled: %s", buffer, disabled);
+	}
+	if (unavailable[0] != '\0')
+	{
+		Format(buffer, maxlen, "%s; unavailable: %s (see sm_l4d2mp_status)", buffer, unavailable);
+	}
+}
+
+static void Modules_AppendId(char[] list, int maxlen, const char[] id)
+{
+	if (list[0] != '\0')
+	{
+		StrCat(list, maxlen, ", ");
+	}
+	StrCat(list, maxlen, id);
+}
+
 stock bool MP_IsModuleActive(ModuleId module)
 {
 	return g_Modules[view_as<int>(module)].state == Module_Active;

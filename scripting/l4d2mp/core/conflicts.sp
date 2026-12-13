@@ -15,7 +15,8 @@
  *                 replacement bytes (MP_Guard_ReportPrepatched)
  *
  * When it runs:
- *   OnAllPluginsLoaded  Guard_CheckAtStart: SetFailState listing every match;
+ *   OnAllPluginsLoaded  Guard_CheckAtStart: log one line per match (plugin file
+ *                       and reason), then SetFailState naming the files;
  *                       nothing has been enabled yet.
  *   OnMapStart (later)  Guard_CheckMidSession: log the matches and unload this
  *                       plugin; OnPluginEnd restores patches and cvars.
@@ -123,7 +124,7 @@ static const char g_Guard_Entries[][Guard_FieldCount][64] =
 	{ "allowed", "actions", "", "", "", "", "extension, optional for target_replace" },
 };
 
-static ArrayList g_Guard_Prepatched;  // descriptions of patch sites another plugin already patched
+static ArrayList g_Guard_Prepatched;  // names of patch sites another plugin already patched
 static bool g_Guard_Unloading;
 
 // Called by core/patch.sp while modules are set up (before Guard_CheckAtStart).
@@ -131,21 +132,29 @@ stock void MP_Guard_ReportPrepatched(const char[] patchName)
 {
 	if (g_Guard_Prepatched == null)
 	{
-		g_Guard_Prepatched = new ArrayList(ByteCountToCells(128));
+		g_Guard_Prepatched = new ArrayList(ByteCountToCells(64));
 	}
-
-	char line[128];
-	FormatEx(line, sizeof(line), "memory patch %s is already applied by another plugin", patchName);
-	g_Guard_Prepatched.PushString(line);
+	if (g_Guard_Prepatched.FindString(patchName) == -1)
+	{
+		g_Guard_Prepatched.PushString(patchName);
+	}
 }
 
 void Guard_CheckAtStart()
 {
-	char report[2048];
-	if (Guard_FindConflicts(report, sizeof(report)) > 0)
+	ArrayList lines = new ArrayList(ByteCountToCells(256));
+	char names[512];
+	int count = Guard_FindConflicts(lines, names, sizeof(names));
+	if (count > 0)
 	{
-		SetFailState("refused to start: conflicting plugins loaded:\n%sRemove them and restart the server.", report);
+		// One log line per conflict, naming the plugin file, then a short
+		// SetFailState reason for "sm plugins list".
+		MP_LogError("guard", "Refusing to start: %d conflicting plugin(s) loaded. Remove them and restart the server:", count);
+		Guard_LogLines(lines);
+		delete lines;
+		SetFailState("conflicting plugins loaded: %s. Remove them and restart the server (details in the lines above).", names);
 	}
+	delete lines;
 }
 
 void Guard_CheckMidSession()
@@ -155,24 +164,20 @@ void Guard_CheckMidSession()
 		return;
 	}
 
-	char report[2048];
-	if (Guard_FindConflicts(report, sizeof(report)) == 0)
+	ArrayList lines = new ArrayList(ByteCountToCells(256));
+	char names[512];
+	int count = Guard_FindConflicts(lines, names, sizeof(names));
+	if (count == 0)
 	{
+		delete lines;
 		return;
 	}
 
 	g_Guard_Unloading = true;
 
-	char lines[32][160];
-	int count = ExplodeString(report, "\n", lines, sizeof(lines), sizeof(lines[]));
-	MP_LogError("guard", "A conflicting plugin was loaded while the server was running:");
-	for (int i = 0; i < count; i++)
-	{
-		if (lines[i][0] != '\0')
-		{
-			MP_LogError("guard", "%s", lines[i]);
-		}
-	}
+	MP_LogError("guard", "%d conflicting plugin(s) loaded while the server was running:", count);
+	Guard_LogLines(lines);
+	delete lines;
 	MP_LogError("guard", "Unloading l4d2_moreplayers. Remove the plugins above and restart the server.");
 
 	// Runs on the next frame, outside this callback. OnPluginEnd then restores
@@ -182,14 +187,30 @@ void Guard_CheckMidSession()
 	ServerCommand("sm plugins unload \"%s\"", file);
 }
 
-// Appends one line per match to `report` ("  <what> (<why>)\n"). Returns the match count.
-static int Guard_FindConflicts(char[] report, int maxlen)
+static void Guard_LogLines(ArrayList lines)
 {
-	report[0] = '\0';
-	int matches = 0;
+	char line[256];
+	for (int i = 0; i < lines.Length; i++)
+	{
+		lines.GetString(i, line, sizeof(line));
+		MP_LogError("guard", "  %s", line);
+	}
+}
+
+// Pushes one line per conflict into `lines`, and appends a short name for each to
+// `names` (comma-separated, for the SetFailState reason). Returns the count.
+//
+// Line formats:
+//   survivor_afk_fix.smx: built into l4d2_moreplayers (module survivor_afk)
+//   l4d2_rmc.smx: another lobby and slot manager; can't run alongside l4d2_moreplayers
+//   unknown plugin registering cvar X, probably a renamed survivor_afk_fix.smx: built into ...
+//   unknown plugin that already applied memory patch ladder_patch:chase_victim, probably a renamed l4d2_ladder_patch.smx: built into ...
+static int Guard_FindConflicts(ArrayList lines, char[] names, int maxlen)
+{
+	names[0] = '\0';
 
 	bool matched[sizeof(g_Guard_Entries)];
-	char path[PLATFORM_MAX_PATH], base[PLATFORM_MAX_PATH], name[128], line[256];
+	char path[PLATFORM_MAX_PATH], base[PLATFORM_MAX_PATH], name[128], line[256], why[128], who[96];
 
 	Handle self = GetMyHandle();
 	Handle iter = GetPluginIterator();
@@ -224,14 +245,16 @@ static int Guard_FindConflicts(char[] report, int maxlen)
 			}
 
 			matched[i] = true;
-			Guard_FormatLine(i, path, line, sizeof(line));
-			StrCat(report, maxlen, line);
-			matches++;
+			Guard_FormatWhy(i, why, sizeof(why));
+			FormatEx(line, sizeof(line), "%s: %s", path, why);
+			lines.PushString(line);
+			Guard_AddName(names, maxlen, path);
 		}
 	}
 	delete iter;
 
 	// Markers catch what file and plugin names missed: renamed files, forks, bundles.
+	char marker[96];
 	for (int i = 0; i < sizeof(g_Guard_Entries); i++)
 	{
 		if (matched[i] || StrEqual(g_Guard_Entries[i][Guard_Category], "allowed"))
@@ -239,18 +262,17 @@ static int Guard_FindConflicts(char[] report, int maxlen)
 			continue;
 		}
 
-		char marker[96];
 		if (g_Guard_Entries[i][Guard_Cvar][0] != '\0' && FindConVar(g_Guard_Entries[i][Guard_Cvar]) != null)
 		{
-			FormatEx(marker, sizeof(marker), "a plugin registering cvar %s", g_Guard_Entries[i][Guard_Cvar]);
+			FormatEx(marker, sizeof(marker), "cvar %s", g_Guard_Entries[i][Guard_Cvar]);
 		}
 		else if (g_Guard_Entries[i][Guard_Command][0] != '\0' && CommandExists(g_Guard_Entries[i][Guard_Command]))
 		{
-			FormatEx(marker, sizeof(marker), "a plugin registering command %s", g_Guard_Entries[i][Guard_Command]);
+			FormatEx(marker, sizeof(marker), "command %s", g_Guard_Entries[i][Guard_Command]);
 		}
 		else if (g_Guard_Entries[i][Guard_Library][0] != '\0' && LibraryExists(g_Guard_Entries[i][Guard_Library]))
 		{
-			FormatEx(marker, sizeof(marker), "a plugin registering library %s", g_Guard_Entries[i][Guard_Library]);
+			FormatEx(marker, sizeof(marker), "library %s", g_Guard_Entries[i][Guard_Library]);
 		}
 		else
 		{
@@ -258,37 +280,93 @@ static int Guard_FindConflicts(char[] report, int maxlen)
 		}
 
 		matched[i] = true;
-		Guard_FormatLine(i, marker, line, sizeof(line));
-		StrCat(report, maxlen, line);
-		matches++;
+		Guard_FormatWhy(i, why, sizeof(why));
+		FormatEx(line, sizeof(line), "unknown plugin registering %s, probably a renamed %s.smx: %s", marker, g_Guard_Entries[i][Guard_File], why);
+		lines.PushString(line);
+		FormatEx(who, sizeof(who), "a renamed %s.smx", g_Guard_Entries[i][Guard_File]);
+		Guard_AddName(names, maxlen, who);
 	}
 
+	// A patch site that already holds our bytes. Skipped when the plugin that patched
+	// it was already found above; otherwise it is the only sign of that plugin.
 	if (g_Guard_Prepatched != null)
 	{
-		for (int i = 0; i < g_Guard_Prepatched.Length; i++)
+		char patch[64], module[32];
+		for (int p = 0; p < g_Guard_Prepatched.Length; p++)
 		{
-			g_Guard_Prepatched.GetString(i, line, sizeof(line));
-			Format(line, sizeof(line), "  %s\n", line);
-			StrCat(report, maxlen, line);
-			matches++;
+			g_Guard_Prepatched.GetString(p, patch, sizeof(patch));
+			strcopy(module, sizeof(module), patch);
+			int colon = FindCharInString(module, ':');
+			if (colon != -1)
+			{
+				module[colon] = '\0';
+			}
+
+			int entry = -1;
+			bool explained = false;
+			for (int i = 0; i < sizeof(g_Guard_Entries); i++)
+			{
+				if (StrEqual(g_Guard_Entries[i][Guard_Category], "replaced")
+					&& StrEqual(g_Guard_Entries[i][Guard_Target], module))
+				{
+					if (entry == -1)
+					{
+						entry = i;
+					}
+					if (matched[i])
+					{
+						explained = true;
+					}
+				}
+			}
+			if (explained)
+			{
+				continue;
+			}
+
+			if (entry != -1)
+			{
+				Guard_FormatWhy(entry, why, sizeof(why));
+				FormatEx(line, sizeof(line), "unknown plugin that already applied memory patch %s, probably a renamed %s.smx: %s", patch, g_Guard_Entries[entry][Guard_File], why);
+				FormatEx(who, sizeof(who), "a renamed %s.smx", g_Guard_Entries[entry][Guard_File]);
+			}
+			else
+			{
+				FormatEx(line, sizeof(line), "unknown plugin that already applied memory patch %s (module %s)", patch, module);
+				FormatEx(who, sizeof(who), "an unknown plugin patching %s", module);
+			}
+			lines.PushString(line);
+			Guard_AddName(names, maxlen, who);
 		}
 	}
 
-	return matches;
+	return lines.Length;
 }
 
-static void Guard_FormatLine(int entry, const char[] what, char[] line, int maxlen)
+static void Guard_FormatWhy(int entry, char[] buffer, int maxlen)
 {
 	if (StrEqual(g_Guard_Entries[entry][Guard_Category], "replaced"))
 	{
-		FormatEx(line, maxlen, "  %s (%s is built into l4d2_moreplayers as module %s)\n",
-			what, g_Guard_Entries[entry][Guard_File], g_Guard_Entries[entry][Guard_Target]);
+		FormatEx(buffer, maxlen, "built into l4d2_moreplayers (module %s)", g_Guard_Entries[entry][Guard_Target]);
 	}
 	else
 	{
-		FormatEx(line, maxlen, "  %s (%s: %s; it can't run with l4d2_moreplayers)\n",
-			what, g_Guard_Entries[entry][Guard_File], g_Guard_Entries[entry][Guard_Target]);
+		FormatEx(buffer, maxlen, "%s; can't run alongside l4d2_moreplayers", g_Guard_Entries[entry][Guard_Target]);
 	}
+}
+
+// Appends ", name" to the comma-separated list, once per name.
+static void Guard_AddName(char[] names, int maxlen, const char[] name)
+{
+	if (StrContains(names, name, false) != -1)
+	{
+		return;
+	}
+	if (names[0] != '\0')
+	{
+		StrCat(names, maxlen, ", ");
+	}
+	StrCat(names, maxlen, name);
 }
 
 // "disabled/foo/Bar.smx" -> "Bar"
