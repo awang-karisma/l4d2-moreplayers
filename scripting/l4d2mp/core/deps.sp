@@ -61,8 +61,8 @@ static bool Deps_IsToolzLoaded()
 	return Deps_Exists("sv_setmax") && Deps_Exists("sv_maxplayers");
 }
 
-// sm_l4d2mp_status lines. Once the plugin is running both checks have passed,
-// but report the live state anyway (a dependency can be unloaded by hand).
+// sm_l4d2mp_status line for Left4DHooks (core/toolz.sp prints the L4DToolZ line).
+// Once the plugin runs the check has passed; report the live state anyway.
 void Deps_PrintStatus(int client)
 {
 	char version[32];
@@ -76,18 +76,4 @@ void Deps_PrintStatus(int client)
 		ReplyToCommand(client, "l4d2mp left4dhooks missing min=%s", MP_L4DH_MIN_VERSION);
 	}
 
-	if (Deps_IsToolzLoaded())
-	{
-		char maxPlayers[16] = "?";
-		ConVar cvar = FindConVar("sv_maxplayers");
-		if (cvar != null)
-		{
-			cvar.GetString(maxPlayers, sizeof(maxPlayers));
-		}
-		ReplyToCommand(client, "l4d2mp toolz ok maxclients=%d sv_maxplayers=%s", MaxClients, maxPlayers);
-	}
-	else
-	{
-		ReplyToCommand(client, "l4d2mp toolz missing maxclients=%d", MaxClients);
-	}
 }

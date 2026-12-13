@@ -456,8 +456,12 @@ def warn_left4dhooks_overlap(rep: Report, defined: dict):
             sigs = kv_get(value, "Signatures")
             if isinstance(sigs, list):
                 l4dh.update(k for k, _, _ in sigs)
-    for key in sorted(set(defined.get("Signatures", {})) & l4dh):
-        rep.warn(f"signature {key!r} is also in Left4DHooks' gamedata; call its native instead unless this module detours it")
+    detoured = set()
+    for value, _ in defined.get("Functions", {}).values():
+        if isinstance(value, list) and isinstance(kv_get(value, "signature"), str):
+            detoured.add(kv_get(value, "signature"))
+    for key in sorted((set(defined.get("Signatures", {})) & l4dh) - detoured):
+        rep.warn(f"signature {key!r} is also in Left4DHooks' gamedata and isn't detoured here; call its native instead")
 
 
 def main() -> int:

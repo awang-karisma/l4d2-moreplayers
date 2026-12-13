@@ -83,3 +83,17 @@ stock int MP_CompareVersions(const char[] a, const char[] b)
 	}
 	return 0;
 }
+
+// Chat message with color tags, for phrases in l4d2_moreplayers.phrases.txt (which
+// can't hold control bytes): {default} \x01, {lightgreen} \x03, {green} \x04, {olive} \x05.
+stock void MP_PrintToChat(int client, const char[] format, any ...)
+{
+	char buffer[254];
+	SetGlobalTransTarget(client);
+	VFormat(buffer, sizeof(buffer), format, 3);
+	ReplaceString(buffer, sizeof(buffer), "{default}", "\x01");
+	ReplaceString(buffer, sizeof(buffer), "{lightgreen}", "\x03");
+	ReplaceString(buffer, sizeof(buffer), "{green}", "\x04");
+	ReplaceString(buffer, sizeof(buffer), "{olive}", "\x05");
+	PrintToChat(client, "\x01%s", buffer);
+}
