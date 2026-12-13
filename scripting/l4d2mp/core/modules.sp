@@ -12,16 +12,27 @@
  *   bool <Id>_Setup(GameData gd, char[] error, int maxlen)
  *       Resolve every signature, offset, address and detour the module needs.
  *       No hooks, no patches, no side effects. Return false with a reason.
- *   void <Id>_Enable()
+ *   bool <Id>_Enable(char[] error, int maxlen)
  *       Start working: enable detours, apply patches, hook events. Runs at most
- *       once per plugin lifetime. There is no Disable.
+ *       once per plugin lifetime. There is no Disable. Return false with a reason
+ *       if something that only fails at this point (enabling a detour) fails; the
+ *       module is then reported unavailable.
+ *
+ * SourceMod forwards (map start, client connect, ...) reach modules through the
+ * Modules_On* dispatchers at the bottom, only while the module is active.
  *
  * States are decided once, in Modules_EnableAll, from the frozen configuration.
  */
 
 enum ModuleId
 {
-	// Module ids go here, in enable order (M1 adds slots, lobby, ...).
+	// In enable order: a module's dependencies come before it.
+	Module_Slots,
+	Module_Lobby,
+	Module_AfkDeadbot,
+	Module_SurvivorAfk,
+	Module_SurvivorIdentity,
+	Module_FullSlotReplace,
 	Module_Count
 }
 
@@ -62,8 +73,12 @@ void Modules_Init()
 		SetFailState("Module_Count %d exceeds MODULE_MAX %d (bug: raise MODULE_MAX)", g_Modules_Count, MODULE_MAX);
 	}
 
-	// One line per module, e.g.:
-	// Modules_Register(Module_Slots, "slots", "l4dmultislots 7.4");
+	Modules_Register(Module_Slots, "slots", "l4dmultislots 7.4 + l4d_CreateSurvivorBot 1.0h");
+	Modules_Register(Module_Lobby, "lobby", "l4d_unreservelobby 1.7h");
+	Modules_Register(Module_AfkDeadbot, "afk_deadbot", "l4dafkfix_deadbot 1.0h");
+	Modules_Register(Module_SurvivorAfk, "survivor_afk", "Survivor AFK Fix 1.0.4");
+	Modules_Register(Module_SurvivorIdentity, "survivor_identity", "Survivor Identity Fix 1.7b");
+	Modules_Register(Module_FullSlotReplace, "full_slot_replace", "l4d_full_slot_bot_replace_fix 1.1h");
 }
 
 stock void Modules_Register(ModuleId module, const char[] id, const char[] upstream, ModuleId dependsOn = MODULE_NONE, int flags = 0)
@@ -159,8 +174,17 @@ void Modules_EnableAll()
 			continue;
 		}
 
-		g_Modules[i].state = Module_Active;
-		Modules_CallEnable(view_as<ModuleId>(i));
+		char error[128];
+		if (Modules_CallEnable(view_as<ModuleId>(i), error, sizeof(error)))
+		{
+			g_Modules[i].state = Module_Active;
+		}
+		else
+		{
+			g_Modules[i].state = Module_Unavailable;
+			strcopy(g_Modules[i].reason, sizeof(ModuleInfo::reason), error);
+			MP_LogError(g_Modules[i].id, "unavailable: %s", error);
+		}
 	}
 }
 
@@ -198,11 +222,14 @@ void Modules_PrintStatus(int client)
 
 static bool Modules_CallSetup(ModuleId module, GameData gd, char[] error, int maxlen)
 {
-	#pragma unused gd // until the first module case uses it (M1)
-
 	switch (module)
 	{
-		// case Module_Slots: return Slots_Setup(gd, error, maxlen);
+		case Module_Slots: return Slots_Setup(gd, error, maxlen);
+		case Module_Lobby: return Lobby_Setup(gd, error, maxlen);
+		case Module_AfkDeadbot: return AfkDeadbot_Setup(gd, error, maxlen);
+		case Module_SurvivorAfk: return SurvivorAfk_Setup(gd, error, maxlen);
+		case Module_SurvivorIdentity: return SurvivorIdentity_Setup(gd, error, maxlen);
+		case Module_FullSlotReplace: return FullSlotReplace_Setup(gd, error, maxlen);
 		default:
 		{
 			FormatEx(error, maxlen, "no setup handler for module index %d (bug)", view_as<int>(module));
@@ -211,17 +238,73 @@ static bool Modules_CallSetup(ModuleId module, GameData gd, char[] error, int ma
 	return false;
 }
 
-static void Modules_CallEnable(ModuleId module)
+static bool Modules_CallEnable(ModuleId module, char[] error, int maxlen)
 {
 	switch (module)
 	{
-		// case Module_Slots: Slots_Enable();
+		case Module_Slots: return Slots_Enable(error, maxlen);
+		case Module_Lobby: return Lobby_Enable(error, maxlen);
+		case Module_AfkDeadbot: return AfkDeadbot_Enable(error, maxlen);
+		case Module_SurvivorAfk: return SurvivorAfk_Enable(error, maxlen);
+		case Module_SurvivorIdentity: return SurvivorIdentity_Enable(error, maxlen);
+		case Module_FullSlotReplace: return FullSlotReplace_Enable(error, maxlen);
 		default:
 		{
-			MP_LogError("core", "no enable handler for module index %d (bug)", view_as<int>(module));
+			FormatEx(error, maxlen, "no enable handler for module index %d (bug)", view_as<int>(module));
 		}
 	}
+	return false;
 }
 
-// Module files (M1 onward):
-// #include "l4d2mp/slots/slots.sp"
+// ----------------------------------------------------------------------------- forwards
+// Called from the entry file's SourceMod forwards; each reaches active modules only.
+
+void Modules_OnMapStart()
+{
+	if (MP_IsModuleActive(Module_Slots)) Slots_OnMapStart();
+}
+
+void Modules_OnMapEnd()
+{
+	if (MP_IsModuleActive(Module_Slots)) Slots_OnMapEnd();
+	if (MP_IsModuleActive(Module_Lobby)) Lobby_OnMapEnd();
+}
+
+// Every OnConfigsExecuted after the first (the first one enables the modules).
+void Modules_OnConfigsExecuted()
+{
+	if (MP_IsModuleActive(Module_Lobby)) Lobby_OnConfigsExecuted();
+}
+
+void Modules_OnClientConnected(int client)
+{
+	if (MP_IsModuleActive(Module_Lobby)) Lobby_OnClientConnected(client);
+}
+
+void Modules_OnClientPostAdminCheck(int client)
+{
+	if (MP_IsModuleActive(Module_Slots)) Slots_OnClientPostAdminCheck(client);
+}
+
+void Modules_OnClientDisconnect(int client)
+{
+	if (MP_IsModuleActive(Module_Slots)) Slots_OnClientDisconnect(client);
+}
+
+void Modules_OnEntityCreated(int entity, const char[] classname)
+{
+	if (MP_IsModuleActive(Module_SurvivorAfk)) SurvivorAfk_OnEntityCreated(entity, classname);
+}
+
+// Module status lines beyond "l4d2mp module ..." (sm_l4d2mp_status).
+void Modules_PrintExtraStatus(int client)
+{
+	if (MP_IsModuleActive(Module_Lobby)) Lobby_PrintStatus(client);
+}
+
+#include "l4d2mp/slots/slots.sp"
+#include "l4d2mp/fixes/lobby.sp"
+#include "l4d2mp/fixes/afk_deadbot.sp"
+#include "l4d2mp/fixes/survivor_afk.sp"
+#include "l4d2mp/fixes/survivor_identity.sp"
+#include "l4d2mp/fixes/full_slot_replace.sp"

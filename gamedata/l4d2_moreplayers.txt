@@ -3,15 +3,138 @@
 // - One comment block per module, naming the upstream gamedata each entry came from.
 // - Shared keys appear once. When two upstreams disagree, keep the one tools/sigscan.py
 //   matches against the current server binary, and say so in the comment.
-// - Detour "Functions" entries are prefixed "l4d2mp::" so they can't collide with
-//   another plugin's gamedata in SourceMod's shared cache.
+// - Detour "Functions" entries are prefixed "l4d2mp::" so they can't collide with another
+//   plugin's gamedata in SourceMod's shared cache.
 // - Memory patches live in "Keys": patch:<module>:<name>:sig / :offset / :verify / :patch.
-// - Don't copy signatures Left4DHooks already provides; call its natives instead.
+// - Don't copy signatures Left4DHooks already provides; call its natives instead
+//   (exception: functions a module detours itself).
 //
 // Check with `make check` (keys used vs. defined) and `make sigscan` (against server binaries).
 "Games"
 {
 	"left4dead2"
 	{
+		"Functions"
+		{
+			// ---- survivor_afk (survivor_afk_fix.txt, Survivor AFK Fix 1.0.4, Lux) ----
+			"l4d2mp::CTerrorPlayer::GoAwayFromKeyboard"
+			{
+				"signature"	"CTerrorPlayer::GoAwayFromKeyboard"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"entity"
+			}
+			"l4d2mp::SurvivorBot::SetHumanSpectator"
+			{
+				"signature"	"SurvivorBot::SetHumanSpectator"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"entity"
+				"arguments"
+				{
+					"AFKPlayer"
+					{
+						"type"	"cbaseentity"
+					}
+				}
+			}
+
+			// ---- survivor_identity (l4d_survivor_identity_fix.txt / runtime-generated, 1.7b) ----
+			"l4d2mp::CBasePlayer::SetModel"
+			{
+				"signature"	"CBasePlayer::SetModel"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"entity"
+				"arguments"
+				{
+					"model"
+					{
+						"type"	"charptr"
+					}
+				}
+			}
+
+			// ---- full_slot_replace (l4d_full_slot_bot_replace_fix.txt, 1.1h) ----
+			"l4d2mp::SurvivorReplacement::Save"
+			{
+				"signature"	"SurvivorReplacement::Save"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"ignore"
+				"arguments"
+				{
+					"player"
+					{
+						"type"	"cbaseentity"
+					}
+				}
+			}
+			"l4d2mp::ZombieReplacement::Save"
+			{
+				"signature"	"ZombieReplacement::Save"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"ignore"
+				"arguments"
+				{
+					"player"
+					{
+						"type"	"cbaseentity"
+					}
+				}
+			}
+		}
+
+		"Offsets"
+		{
+			// ---- survivor_afk (survivor_afk_fix.txt) ----
+			"CTerrorPlayer::SetObserverTarget"
+			{
+				"linux"		"403"
+			}
+		}
+
+		"Signatures"
+		{
+			// ---- slots (l4d_CreateSurvivorBot.txt 1.0h; found by MicroLeo) ----
+			"NextBotCreatePlayerBot<SurvivorBot>"
+			{
+				"library"	"server"
+				"linux"		"@_Z22NextBotCreatePlayerBotI11SurvivorBotEPT_PKc"
+			}
+
+			// ---- survivor_afk (survivor_afk_fix.txt). SetHumanSpectator is also in
+			// Left4DHooks' gamedata; kept because this module detours it. ----
+			"CTerrorPlayer::GoAwayFromKeyboard"
+			{
+				"library"	"server"
+				"linux"		"@_ZN13CTerrorPlayer18GoAwayFromKeyboardEv"
+			}
+			"SurvivorBot::SetHumanSpectator"
+			{
+				"library"	"server"
+				"linux"		"@_ZN11SurvivorBot17SetHumanSpectatorEP13CTerrorPlayer"
+			}
+
+			// ---- survivor_identity (l4d_survivor_identity_fix.txt) ----
+			"CBasePlayer::SetModel"
+			{
+				"library"	"server"
+				"linux"		"@_ZN11CBasePlayer8SetModelEPKc"
+			}
+
+			// ---- full_slot_replace (l4d_full_slot_bot_replace_fix.txt) ----
+			"SurvivorReplacement::Save"
+			{
+				"library"	"server"
+				"linux"		"@_ZN19SurvivorReplacement4SaveEP13CTerrorPlayer"
+			}
+			"ZombieReplacement::Save"
+			{
+				"library"	"server"
+				"linux"		"@_ZN17ZombieReplacement4SaveEP13CTerrorPlayer"
+			}
+		}
 	}
 }

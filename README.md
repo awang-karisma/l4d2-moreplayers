@@ -64,10 +64,10 @@ Everything is in `cfg/sourcemod/l4d2_moreplayers.cfg`. Most servers only change 
 |---|---|---|
 | `l4d2mp_max_players` | `8` | Maximum human players. Applied to L4DToolZ's `sv_maxplayers` and to `sv_visiblemaxplayers`. |
 | `l4d2mp_survivor_limit` | `8` | Maximum survivors. A joining player gets a new survivor bot to take over until this limit; after that they spectate. |
-| `l4d2mp_min_survivors` | `4` | Survivors present at round start; bots fill the gap. |
+| `l4d2mp_min_survivors` | `4` | Survivors present at round start; bots fill the gap. Also sets the game's `survivor_limit`; don't set that cvar yourself. |
 | `l4d2mp_lobby` | `1` | `0` leave lobby reservation alone; `1` remove the reservation once the lobby is full, so players 5+ can join; `2` never reserve (direct connect / server browser only). |
 | `l4d2mp_extra_kits` | `1` | Add first-aid kits in the starting saferoom and at the finale for each survivor beyond four. |
-| `l4d2mp_spawn_loadout` | `weapon_smg,weapon_pistol` | What a survivor spawned mid-round receives. Empty means nothing. |
+| `l4d2mp_spawn_loadout` | `weapon_smg,weapon_pistol` | What a survivor spawned mid-round receives: comma-separated `give` names (`weapon_rifle`, `weapon_first_aid_kit`, ...). A pistol is added if the list has no secondary weapon. Empty keeps the bot's default items. |
 | `l4d2mp_spawn_health` | `80` | Permanent health of a survivor spawned mid-round. |
 | `l4d2mp_spawn_temp_health` | `20` | Temporary health of a survivor spawned mid-round. |
 | `l4d2mp_spawn_invincible` | `3.0` | Seconds of protection after a mid-round spawn. |
@@ -85,8 +85,8 @@ The plugin also sets `precache_all_survivors 1`, which mixed survivor sets need.
 | Command | Who | Purpose |
 |---|---|---|
 | `!join`, `!js` | players | Join the survivor team from spectator, spawning a bot to take over if needed. |
-| `sm_l4d2mp_status` | admin / console | Version, L4DToolZ detection, slot budget, and the state of every module. |
-| `sm_l4d2mp_addbot [count]` | admin (`ADMFLAG_CHEATS`) | Spawn extra survivor bots (testing). |
+| `sm_l4d2mp_status` | admin / console | Version, Left4DHooks version, `sv_maxplayers`, slot budget, lobby state, the state of every module, and settings changed since start (`pending`). |
+| `sm_l4d2mp_addbot [count]` | admin (`ADMFLAG_CHEATS`), console | Spawn extra survivor bots (testing). They stay until someone takes them over. |
 
 ## Incompatible plugins
 

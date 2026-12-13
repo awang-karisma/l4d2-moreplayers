@@ -58,8 +58,23 @@ static const char g_Guard_Entries[][Guard_FieldCount][64] =
 	{ "replaced", "l4d_full_slot_bot_replace_fix", "[L4D1/2] Fix No Bot Replace Bot", "l4d_full_slot_bot_replace_fix_enable", "", "", "full_slot_replace" },
 
 	// --- incompatible: other survivor, slot, lobby and character managers ------------
-	// Added in M1, each confirmed against a current release (Bebop, SuperVersus, ABM,
-	// Bots Control in Coop, l4d2_rmc, Character Manager).
+	// https://github.com/lakwsh/l4d2_rmc/blob/main/l4d2_rmc.sp (2.2.1), confirmed 2026-12-13.
+	// Its myinfo name "[L4D2] Multiplayer" is too generic to match on.
+	{ "incompatible", "l4d2_rmc", "", "rmc_defaultslots", "", "", "another lobby and slot manager" },
+	// https://github.com/lakwsh/l4d2_rmc/blob/main/l4d2_unreservelobby.sp (3.1.0), confirmed 2026-12-13
+	{ "incompatible", "l4d2_unreservelobby", "[L4D2] Remove Lobby Reservation", "l4d_unreserve_full", "", "", "another lobby manager" },
+	// ABM: A MultiSlots / SuperVersus Alternative, https://forums.alliedmods.net/showthread.php?t=291562.
+	// File name abm.smx per the thread's attachment list and hosting guides, 2026-12-13.
+	// Plugin name and cvars not confirmed (the forum refuses automated reads), so file name only.
+	{ "incompatible", "abm", "", "", "", "", "another survivor and slot manager" },
+	//
+	// Pending (listed by l4dmultislots and the 8+ survivors guide as conflicting, but not
+	// yet confirmed against their source; add once file name, myinfo name and a marker
+	// are verified by hand):
+	//   bebop - additional coop players      https://forums.alliedmods.net/showthread.php?t=110210
+	//   SuperVersus                          https://forums.alliedmods.net/showthread.php?p=830069
+	//   [L4D & L4D2] Bots Control In Coop    https://forums.alliedmods.net/showthread.php?t=175060
+	//   Character_manager (vs. survivor_identity) https://forums.alliedmods.net/showthread.php?t=309601
 
 	// --- allowed: never reported; listed so they're never added above by mistake ------
 	{ "allowed", "left4dhooks", "", "", "", "", "required dependency" },

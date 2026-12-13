@@ -23,6 +23,8 @@
 
 #include <sourcemod>
 #include <sdktools>
+#include <sdkhooks>
+#include <dhooks>
 
 // Left4DHooks is required, but checked by core/deps.sp with a clear message
 // instead of SourceMod's generic "unable to load plugin" error.
@@ -39,7 +41,9 @@
 #include "l4d2mp/core/util.sp"
 #include "l4d2mp/core/gamedata.sp"
 #include "l4d2mp/core/config.sp"
+#include "l4d2mp/core/detour.sp"
 #include "l4d2mp/core/deps.sp"
+#include "l4d2mp/core/toolz.sp"
 #include "l4d2mp/core/conflicts.sp"
 #include "l4d2mp/core/modules.sp"
 
@@ -53,6 +57,7 @@ public Plugin myinfo =
 };
 
 bool g_bMP_Started; // first OnConfigsExecuted has run (config frozen, modules enabled)
+bool g_bMP_Running; // ... and l4d2mp_enable was 1 then
 
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int err_max)
 {
@@ -108,6 +113,19 @@ public void OnMapStart()
 	if (g_bMP_Started)
 	{
 		Guard_CheckMidSession();
+		if (g_bMP_Running)
+		{
+			Toolz_OnMapStart();
+			Modules_OnMapStart();
+		}
+	}
+}
+
+public void OnMapEnd()
+{
+	if (g_bMP_Running)
+	{
+		Modules_OnMapEnd();
 	}
 }
 
@@ -115,23 +133,76 @@ public void OnConfigsExecuted()
 {
 	if (g_bMP_Started)
 	{
+		if (g_bMP_Running)
+		{
+			// Re-apply the frozen values a map's server.cfg may have overwritten.
+			MP_GameCvar_Reassert();
+			Modules_OnConfigsExecuted();
+		}
 		return;
 	}
 
 	g_bMP_Started = true;
 	MP_Config_Freeze();
+
+	// l4d2mp_enable 0: loaded but inert. No game cvar is touched.
+	g_bMP_Running = MP_Config_GetBool("l4d2mp_enable");
+	if (g_bMP_Running)
+	{
+		Toolz_Apply();
+		MP_GameCvar_SetInt("precache_all_survivors", 1); // both survivor sets on one map
+	}
 	Modules_EnableAll();
+}
+
+public void OnClientConnected(int client)
+{
+	if (g_bMP_Running)
+	{
+		Modules_OnClientConnected(client);
+	}
+}
+
+public void OnClientPostAdminCheck(int client)
+{
+	if (g_bMP_Running)
+	{
+		Modules_OnClientPostAdminCheck(client);
+	}
+}
+
+public void OnClientDisconnect(int client)
+{
+	if (g_bMP_Running)
+	{
+		Modules_OnClientDisconnect(client);
+	}
+}
+
+public void OnEntityCreated(int entity, const char[] classname)
+{
+	if (g_bMP_Running)
+	{
+		Modules_OnEntityCreated(entity, classname);
+	}
 }
 
 public void OnPluginEnd()
 {
-	// The only undo path: memory patches and changed cvars (none yet in M0).
+	// The only undo path: memory patches (M2) and game cvars the plugin changed.
+	// Detours, hooks, timers and commands are released by SourceMod.
+	MP_GameCvar_RestoreAll();
 }
 
 Action Command_Status(int client, int args)
 {
 	ReplyToCommand(client, "l4d2mp version %s", PLUGIN_VERSION);
 	Deps_PrintStatus(client);
+	if (g_bMP_Running)
+	{
+		Toolz_PrintStatus(client);
+		Modules_PrintExtraStatus(client);
+	}
 	Modules_PrintStatus(client);
 	MP_Config_PrintPending(client);
 	return Plugin_Handled;
