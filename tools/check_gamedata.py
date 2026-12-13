@@ -452,7 +452,7 @@ def check_registry(rep: Report, sources: dict[Path, str]):
 
 
 def warn_left4dhooks_overlap(rep: Report, defined: dict):
-    path = ROOT / "upstream" / "_reference" / "left4dhooks" / "left4dhooks.l4d2.txt"
+    path = ROOT / "tools" / "reference" / "left4dhooks.l4d2.txt"
     if not path.exists() or not defined:
         return
     try:

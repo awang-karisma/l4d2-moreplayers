@@ -56,41 +56,41 @@ static const char g_Guard_Entries[][Guard_FieldCount][64] =
 	{ "replaced", "l4d_survivor_identity_fix", "[L4D1/2] Survivor Identity Fix for 5+ Survivors", "l4d_survivor_identity_fix_version", "", "", "survivor_identity" },
 	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/l4d_full_slot_bot_replace_fix (1.1h), confirmed 2026-12-13
 	{ "replaced", "l4d_full_slot_bot_replace_fix", "[L4D1/2] Fix No Bot Replace Bot", "l4d_full_slot_bot_replace_fix_enable", "", "", "full_slot_replace" },
-	// https://forums.alliedmods.net/showthread.php?t=309656 (2.11), confirmed 2026-12-13 against the upstream/ snapshot
+	// https://forums.alliedmods.net/showthread.php?t=309656 (2.11), confirmed 2026-12-13 against the upstream source
 	{ "replaced", "command_buffer", "[ANY] Command and ConVar - Buffer Overflow Fixer", "command_buffer_version", "", "", "command_buffer" },
-	// https://forums.alliedmods.net/showthread.php?t=336298 (1.1), confirmed 2026-12-13 against the upstream/ snapshot
+	// https://forums.alliedmods.net/showthread.php?t=336298 (1.1), confirmed 2026-12-13 against the upstream source
 	{ "replaced", "l4d2_ladder_patch", "[L4D2] Ladder Server Crash - Patch Fix", "l4d2_ladder_patch_version", "", "", "ladder_patch" },
-	// https://forums.alliedmods.net/showthread.php?t=332860 (1.0), confirmed 2026-12-13 against the upstream/ snapshot
+	// https://forums.alliedmods.net/showthread.php?t=332860 (1.0), confirmed 2026-12-13 against the upstream source
 	{ "replaced", "l4d2_client_inputkill_prevention", "[L4D2] InputKill Kick Prevention", "sm_inputkill_kick_version", "", "", "inputkill" },
-	// https://forums.alliedmods.net/showthread.php?t=336287 (1.2.5), confirmed 2026-12-13 against the upstream/ snapshot
+	// https://forums.alliedmods.net/showthread.php?t=336287 (1.2.5), confirmed 2026-12-13 against the upstream source
 	{ "replaced", "transition_restore_fix", "Transition Restore Fix", "transition_restore_fix_version", "", "", "transition_restore" },
-	// https://forums.alliedmods.net/showthread.php?t=315483 (2.0.1), confirmed 2026-12-13 against the upstream/ snapshot
+	// https://forums.alliedmods.net/showthread.php?t=315483 (2.0.1), confirmed 2026-12-13 against the upstream source
 	{ "replaced", "Defib_Fix", "[L4D2]Defib_Fix", "defib_fix_version", "", "Defib_Fix", "defib" },
-	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/l4d_both_fixUpgradePack (1.0h), confirmed 2026-12-13 against the upstream/ snapshot
+	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/l4d_both_fixUpgradePack (1.0h), confirmed 2026-12-13 against the upstream source
 	{ "replaced", "l4d_both_fixUpgradePack", "Upgrade Pack Fixes", "l4d_both_fixUpgradePack_denied_sound", "", "", "upgrade_pack" },
-	// https://forums.alliedmods.net/showthread.php?t=315482 (2.0.1), confirmed 2026-12-13 against the upstream/ snapshot
+	// https://forums.alliedmods.net/showthread.php?t=315482 (2.0.1), confirmed 2026-12-13 against the upstream source
 	{ "replaced", "Charger_Collision_patch", "[L4D2]Charger_Collision_Patch", "charger_collision_patch_version", "", "", "charger_collision" },
-	// https://github.com/LuxLuma/Left-4-fix/tree/master/left%204%20fix/witch/witch_target_patch (1.4), confirmed 2026-12-13 against the upstream/ snapshot
+	// https://github.com/LuxLuma/Left-4-fix/tree/master/left%204%20fix/witch/witch_target_patch (1.4), confirmed 2026-12-13 against the upstream source
 	{ "replaced", "Witch_Target_patch", "[L4D1/2]Witch_Target_Patch", "witch_target_patch_version", "", "", "witch_target" },
-	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/l4d2_rescue_vehicle_multi (1.2h), confirmed 2026-12-13 against the upstream/ snapshot; registers no cvar or command
+	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/l4d2_rescue_vehicle_multi (1.2h), confirmed 2026-12-13 against the upstream source; registers no cvar or command
 	{ "replaced", "l4d2_rescue_vehicle_multi", "Finale rescue vehicle fix for 5+ survivors", "", "", "", "rescue_vehicle" },
-	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/l4d2_trigger_flow_fix (1.0h), confirmed 2026-12-13 against the upstream/ snapshot
+	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/l4d2_trigger_flow_fix (1.0h), confirmed 2026-12-13 against the upstream source
 	{ "replaced", "l4d2_trigger_flow_fix", "Survivor Set Trigger Fix", "sm_l4d2_survivorsetfix_version", "", "", "trigger_flow" },
-	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/l4d2_vocalizebasedmodel (1.0h), confirmed 2026-12-13 against the upstream/ snapshot; registers no cvar or command
+	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/l4d2_vocalizebasedmodel (1.0h), confirmed 2026-12-13 against the upstream source; registers no cvar or command
 	{ "replaced", "l4d2_vocalizebasedmodel", "Voice based on model", "", "", "", "vocalize_model" },
-	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/l4d_forcefinalestart_fix (1.0), confirmed 2026-12-13 against the upstream/ snapshot
+	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/l4d_forcefinalestart_fix (1.0), confirmed 2026-12-13 against the upstream source
 	{ "replaced", "l4d_forcefinalestart_fix", "l4d_forcefinalestart_fix", "l4d_forcefinalestart_fix_version", "", "", "finale_start" },
-	// https://github.com/Target5150/MoYu_Server_Stupid_Plugins/tree/master/The%20Last%20Stand/l4d2_fix_changelevel (1.3), confirmed 2026-12-13 against the upstream/ snapshot; registers no cvar or command
+	// https://github.com/Target5150/MoYu_Server_Stupid_Plugins/tree/master/The%20Last%20Stand/l4d2_fix_changelevel (1.3), confirmed 2026-12-13 against the upstream source; registers no cvar or command
 	{ "replaced", "l4d2_fix_changelevel", "[L4D2] Fix Changelevel", "", "", "", "changelevel" },
-	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/l4d2_transition_info_fix (1.0.2), confirmed 2026-12-13 against the upstream/ snapshot
+	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/l4d2_transition_info_fix (1.0.2), confirmed 2026-12-13 against the upstream source
 	{ "replaced", "l4d2_transition_info_fix", "Transition Info Fix", "l4d2_transition_info_fix_version", "", "", "transition_info" },
-	// https://github.com/Target5150/MoYu_Server_Stupid_Plugins/tree/master/The%20Last%20Stand/l4d2_fix_character_mixed (1.7.1), confirmed 2026-12-13 against the upstream/ snapshot; registers no cvar or command
+	// https://github.com/Target5150/MoYu_Server_Stupid_Plugins/tree/master/The%20Last%20Stand/l4d2_fix_character_mixed (1.7.1), confirmed 2026-12-13 against the upstream source; registers no cvar or command
 	{ "replaced", "l4d2_fix_character_mixed", "[L4D2] Fix Mixed Characters", "", "", "", "character_mixed" },
-	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/l4d2_maptankfix (1.6), confirmed 2026-12-13 against the upstream/ snapshot
+	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/l4d2_maptankfix (1.6), confirmed 2026-12-13 against the upstream source
 	{ "replaced", "l4d2_maptankfix", "[L4D1/2] 地图机关tank生成修复", "l4d2_maptankfix_enable", "", "", "map_tank" },
-	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/spawn_infected_nolimit (1.6h), confirmed 2026-12-13 against the upstream/ snapshot; only its tank spawn path is built in, but l4d2_maptankfix needs it
+	// https://github.com/fbef0102/L4D1_2-Plugins/tree/master/spawn_infected_nolimit (1.6h), confirmed 2026-12-13 against the upstream source; only its tank spawn path is built in, but l4d2_maptankfix needs it
 	{ "replaced", "spawn_infected_nolimit", "[L4D1/2] Manual-Spawn Special Infected", "sm_spawn_infected_nolimit_version", "sm_dzspawn", "spawn_infected_nolimit", "map_tank" },
-	// https://github.com/Target5150/MoYu_Server_Stupid_Plugins/tree/master/The%20Last%20Stand/l4d_fix_target_replace (1.3), confirmed 2026-12-13 against the upstream/ snapshot
+	// https://github.com/Target5150/MoYu_Server_Stupid_Plugins/tree/master/The%20Last%20Stand/l4d_fix_target_replace (1.3), confirmed 2026-12-13 against the upstream source
 	{ "replaced", "l4d_fix_target_replace", "[L4D & 2] Fix Target Replace", "l4d_fix_target_replace_smoker", "", "", "target_replace" },
 
 	// --- incompatible: other survivor, slot, lobby and character managers ------------
@@ -105,7 +105,7 @@ static const char g_Guard_Entries[][Guard_FieldCount][64] =
 	{ "incompatible", "abm", "", "", "", "", "another survivor and slot manager" },
 	//
 	// Other upgrade pack fixes; l4d_both_fixUpgradePack 1.0h refuses to run next to
-	// them (its OnAllPluginsLoaded check, upstream/ snapshot, 2026-12-13). File name only.
+	// them (its OnAllPluginsLoaded check in the upstream source, 2026-12-13). File name only.
 	{ "incompatible", "l4d2_upgradepackfix", "", "", "", "", "another upgrade pack fix" },
 	{ "incompatible", "l4d2_upgrade_block", "", "", "", "", "another upgrade pack fix" },
 	//

@@ -1,6 +1,6 @@
 # Credits and upstream sources
 
-L4D2 More Players ports the plugins below into one plugin. Authors are copied from each plugin's `myinfo` block in the snapshot under [`upstream/`](upstream/MANIFEST.md) (taken 2026-12-13). Each ported source file in `scripting/l4d2mp/` starts with a header naming the upstream plugin, version, authors and URL, and keeps the upstream copyright notices.
+L4D2 More Players ports the plugins below into one plugin. Authors are copied from each plugin's `myinfo` block in the upstream release archives (downloaded 2026-12-12/13). Each ported source file in `scripting/l4d2mp/` starts with a header naming the upstream plugin, version, authors and URL, and keeps the upstream copyright notices.
 
 When updating a module from a newer upstream version, update its row here and its file header.
 
@@ -38,7 +38,7 @@ When updating a module from a newer upstream version, update its row here and it
 
 | What | From | Author(s) | Used for |
 |---|---|---|---|
-| `left4dhooks.inc` and companion includes (vendored, pinned at 1.175) | [Left 4 DHooks Direct](https://forums.alliedmods.net/showthread.php?t=321696) | SilverShot and Left4DHooks contributors | Building against the Left4DHooks API |
+| `left4dhooks.inc` and companion includes (vendored, pinned at 1.175), and its gamedata in `tools/reference/` | [Left 4 DHooks Direct](https://forums.alliedmods.net/showthread.php?t=321696) | SilverShot and Left4DHooks contributors | Building against the Left4DHooks API; the gamedata overlap check in `make check` |
 | `gamedatawrapper.inc` helpers | [MoYu_Server_Stupid_Plugins](https://github.com/Target5150/MoYu_Server_Stupid_Plugins/tree/master/include/%40Forgetest) | Forgetest | Inlined into `core/gamedata.sp` |
 | `actions.inc` (optional build include) | [Actions extension](https://forums.alliedmods.net/showthread.php?t=336374) | BHaType | Optional `target_replace` module |
 
