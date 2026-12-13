@@ -44,8 +44,9 @@ Every fix is a separate module. If a game update breaks a module's signature, on
    addons/sourcemod/plugins/l4d2_moreplayers.smx
    addons/sourcemod/gamedata/l4d2_moreplayers.txt
    addons/sourcemod/translations/l4d2_moreplayers.phrases.txt
-   addons/sourcemod/scripting/…            (source, GPL)
+   addons/sourcemod/scripting/…            (source code, GPL; not needed to run the plugin)
    ```
+   Only the first three files are needed on the server.
 5. **Raise the client limit at launch.** Add this to the server's command line:
    ```
    +sv_setmax 31
