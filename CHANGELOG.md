@@ -10,6 +10,19 @@ the development history, which records the milestones built before 0.1.0.
 Each module tracks one upstream plugin version; see [CREDITS.md](CREDITS.md) for authors
 and links. An upstream sync is committed as `feat(<module>): sync with <plugin> <version>`.
 
+## [0.1.0-dev.1](https://github.com/awang-karisma/l4d2-moreplayers/compare/v0.0.0...v0.1.0-dev.1) (2026-12-13)
+
+### Features
+
+* **core:** add game cvar handling, L4DToolZ setup, detour helper and chat colors ([2499098](https://github.com/awang-karisma/l4d2-moreplayers/commit/249909800ede05e58c6c7d23c00f8380b5972b98))
+* **core:** add plugin skeleton with dependency check, conflict guard and module registry ([3b433d7](https://github.com/awang-karisma/l4d2-moreplayers/commit/3b433d77f228419a47cfd0b1c3de7dd929c244ef))
+* **core:** add verified memory patches with restore ([cfb8ef2](https://github.com/awang-karisma/l4d2-moreplayers/commit/cfb8ef264c15220e9e4315b6fb5bec85f68db3f0))
+* **core:** replay existing entities and clients when modules enable ([88a632d](https://github.com/awang-karisma/l4d2-moreplayers/commit/88a632d87bf4f61e4769d47e2a6b55652d916d89))
+* **fixes:** port the map and character fixes for 5+ survivors (M3) ([0ce8461](https://github.com/awang-karisma/l4d2-moreplayers/commit/0ce84618491435956164698bfbfd696d974e23f8))
+* **fixes:** port the stability fixes for 5+ survivors (M2) ([48865b6](https://github.com/awang-karisma/l4d2-moreplayers/commit/48865b6088fe2d2021b942a35236898dc057ee02))
+* **slots:** port the co-op modules for 5+ survivors (M1) ([200f55c](https://github.com/awang-karisma/l4d2-moreplayers/commit/200f55c79da69b5e00d3e2c350ab0d093be5a651))
+* **tools:** add gamedata consistency check and signature scanner ([b5b9f9f](https://github.com/awang-karisma/l4d2-moreplayers/commit/b5b9f9f6bd14a2769fcf73337db14e9c5946a57c))
+
 ## Development history before 0.1.0
 
 The three milestones below were built before releases were automated and were never
@@ -66,4 +79,3 @@ notes are kept here because they record the upstream version each module was por
   - `survivor_identity`: Survivor Identity Fix for 5+ Survivors 1.7b.
   - `full_slot_replace`: l4d_full_slot_bot_replace_fix 1.1h.
 - Commands `!join`/`!js` and `sm_l4d2mp_addbot`.
-
