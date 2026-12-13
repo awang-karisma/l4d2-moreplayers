@@ -1,0 +1,50 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    name: check (SourceMod ${{ matrix.sm_branch }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sm_branch: "1.12"   # newest stable branch; must pass
+            experimental: false
+          # Development branch: informational only. The vendored Left4DHooks 1.175
+          # include doesn't compile with 1.13 yet (int64 view_as in ConVarPtrWrapper).
+          - sm_branch: "1.13"
+            experimental: true
+    continue-on-error: ${{ matrix.experimental }}
+    env:
+      SM_BRANCH: ${{ matrix.sm_branch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # git describe needs tags for the plugin version
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/cache@v4
+        with:
+          path: .cache/sourcemod
+          key: sourcemod-${{ matrix.sm_branch }}-${{ github.run_id }}
+          restore-keys: sourcemod-${{ matrix.sm_branch }}-
+
+      - name: make check
+        run: make check
+
+      - name: make build
+        if: ${{ !matrix.experimental }}
+        run: make build
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !matrix.experimental }}
+        with:
+          name: l4d2-moreplayers-package
+          path: build/package

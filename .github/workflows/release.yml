@@ -1,0 +1,76 @@
+name: release
+
+# semantic-release reads the Conventional Commits since the last tag, picks the next
+# version, updates CHANGELOG.md, builds the zip with that version and publishes a
+# GitHub release. Pushes to `dev` publish prereleases (x.y.z-dev.N); pushes to `main`
+# publish stable releases, which are then merged back into `dev`. See .releaserc.json.
+
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+# One release at a time across both branches: a stable release merges back into dev,
+# which must not race a dev prerelease pushing to the same branch.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write      # tags, release commit, GitHub release
+  issues: write        # semantic-release/github
+  pull-requests: write # semantic-release/github
+
+jobs:
+  release:
+    name: release
+    runs-on: ubuntu-latest
+    env:
+      # Exact compiler for reproducible releases. Bump deliberately (and check the build)
+      # when moving to a newer SourceMod snapshot; the SM_URL repository variable overrides it.
+      SM_URL: ${{ vars.SM_URL || 'https://sm.alliedmods.net/smdrop/1.12/sourcemod-1.12.0-git7265-linux.tar.gz' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # semantic-release needs every commit and tag
+          # A PAT (or app token) is needed to push the release commit to a protected
+          # main and to trigger workflows from the back-merge; GITHUB_TOKEN otherwise.
+          token: ${{ secrets.REPOSITORY_PUSH_ACCESS || github.token }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: pnpm/action-setup@v4  # version from package.json "packageManager"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: pnpm
+
+      - uses: actions/cache@v4
+        with:
+          path: .cache/sourcemod
+          key: sourcemod-release-${{ github.run_id }}
+          restore-keys: sourcemod-
+
+      - name: Install release tooling
+        run: pnpm install --frozen-lockfile
+
+      # The v0.0.0 tag on the root commit is the version baseline. Without any v* tag
+      # semantic-release would start over at 1.0.0, so refuse instead of guessing.
+      - name: Require the baseline tag
+        run: |
+          if [ -z "$(git tag -l 'v[0-9]*')" ]; then
+            echo "::error::No v* tag found. Push the baseline tag first: git push origin v0.0.0"
+            exit 1
+          fi
+
+      - name: Release
+        run: pnpm exec semantic-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.REPOSITORY_PUSH_ACCESS || github.token }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com

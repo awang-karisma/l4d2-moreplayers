@@ -1,0 +1,711 @@
+// L4D2 More Players: the only gamedata file. Linux values only (Windows isn't supported in 1.x).
+//
+// - One comment block per module, naming the upstream gamedata each entry came from.
+// - Shared keys appear once. When two upstreams disagree, keep the one tools/sigscan.py
+//   matches against the current server binary, and say so in the comment.
+// - Detour "Functions" entries are prefixed "l4d2mp::" so they can't collide with another
+//   plugin's gamedata in SourceMod's shared cache.
+// - Memory patches live in "Keys": patch:<module>:<name>:sig / :offset / :verify / :patch.
+// - Don't copy signatures Left4DHooks already provides; call its natives instead
+//   (exception: functions a module detours itself).
+//
+// Check with `make check` (keys used vs. defined) and `make sigscan` (against server binaries).
+"Games"
+{
+	"left4dead2"
+	{
+		"Functions"
+		{
+			// ---- survivor_afk (survivor_afk_fix.txt, Survivor AFK Fix 1.0.4, Lux) ----
+			"l4d2mp::CTerrorPlayer::GoAwayFromKeyboard"
+			{
+				"signature"	"CTerrorPlayer::GoAwayFromKeyboard"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"entity"
+			}
+			"l4d2mp::SurvivorBot::SetHumanSpectator"
+			{
+				"signature"	"SurvivorBot::SetHumanSpectator"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"entity"
+				"arguments"
+				{
+					"AFKPlayer"
+					{
+						"type"	"cbaseentity"
+					}
+				}
+			}
+
+			// ---- survivor_identity (l4d_survivor_identity_fix.txt / runtime-generated, 1.7b) ----
+			"l4d2mp::CBasePlayer::SetModel"
+			{
+				"signature"	"CBasePlayer::SetModel"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"entity"
+				"arguments"
+				{
+					"model"
+					{
+						"type"	"charptr"
+					}
+				}
+			}
+
+			// ---- full_slot_replace (l4d_full_slot_bot_replace_fix.txt, 1.1h) ----
+			"l4d2mp::SurvivorReplacement::Save"
+			{
+				"signature"	"SurvivorReplacement::Save"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"ignore"
+				"arguments"
+				{
+					"player"
+					{
+						"type"	"cbaseentity"
+					}
+				}
+			}
+			"l4d2mp::ZombieReplacement::Save"
+			{
+				"signature"	"ZombieReplacement::Save"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"ignore"
+				"arguments"
+				{
+					"player"
+					{
+						"type"	"cbaseentity"
+					}
+				}
+			}
+
+			// ---- command_buffer (command_buffer.games.txt 2.11, left4dead2 Linux; engine library) ----
+			"l4d2mp::CCommandBuffer::InsertCommand"
+			{
+				"signature"	"CCommandBuffer::InsertCommand"
+				"callconv"	"thiscall"
+				"return"	"bool"
+				"this"		"ignore"
+				"arguments"
+				{
+					"pArgS"
+					{
+						"type"	"charptr"
+					}
+					"nCommandSize"
+					{
+						"type"	"int"
+					}
+					"nTick"
+					{
+						"type"	"int"
+					}
+				}
+			}
+			// ---- transition_restore (transition_restore_fix.txt 1.2.5) ----
+			"l4d2mp::CDirector::Restart"
+			{
+				"signature"	"CDirector::Restart"
+				"callconv"	"thiscall"
+				"return"	"int"
+				"this"		"address"
+			}
+			"l4d2mp::CTerrorPlayer::TransitionRestore"
+			{
+				"signature"	"CTerrorPlayer::TransitionRestore"
+				"callconv"	"thiscall"
+				"return"	"int"
+				"this"		"entity"
+			}
+			"l4d2mp::PlayerSaveData::Restore"
+			{
+				"signature"	"PlayerSaveData::Restore"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"address"
+				"arguments"
+				{
+					"Player"
+					{
+						"type"	"cbaseentity"
+					}
+				}
+			}
+			"l4d2mp::CDirector::IsHumanSpectatorValid"
+			{
+				"signature"	"CDirector::IsHumanSpectatorValid"
+				"callconv"	"thiscall"
+				"return"	"int"
+				"this"		"address"
+				"arguments"
+				{
+					"SurvivorBot"
+					{
+						"type"	"cbaseentity"
+					}
+				}
+			}
+			"l4d2mp::CDirectorSessionManager::FillRemainingSurvivorTeamSlotsWithBots"
+			{
+				"signature"	"CDirectorSessionManager::FillRemainingSurvivorTeamSlotsWithBots"
+				"callconv"	"thiscall"
+				"return"	"int"
+				"this"		"address"
+			}
+			// ---- defib (defib_fix.txt 2.0.1) ----
+			"l4d2mp::CTerrorPlayer::GetPlayerByCharacter"
+			{
+				"signature"	"CTerrorPlayer::GetPlayerByCharacter"
+				"callconv"	"cdecl"
+				"return"	"cbaseentity"
+				"this"		"ignore"
+				"arguments"
+				{
+					"CharacterIndex"
+					{
+						"type"	"int"
+					}
+				}
+			}
+			"l4d2mp::CSurvivorDeathModel::Create"
+			{
+				"signature"	"CSurvivorDeathModel::Create"
+				"callconv"	"thiscall"
+				"return"	"cbaseentity"
+				"this"		"entity"
+			}
+			"l4d2mp::CItemDefibrillator::OnActionComplete"
+			{
+				"offset"	"CItemDefibrillator::OnActionComplete"
+				"hooktype"	"entity"
+				"return"	"int"
+				"this"		"ignore"
+				"arguments"
+				{
+					"Reviver"
+					{
+						"type"	"cbaseentity"
+					}
+					"DeathModel"
+					{
+						"type"	"cbaseentity"
+					}
+				}
+			}
+			"l4d2mp::CItemDefibrillator::OnStartAction"
+			{
+				"offset"	"CItemDefibrillator::OnStartAction"
+				"hooktype"	"entity"
+				"return"	"int"
+				"this"		"ignore"
+				"arguments"
+				{
+					"BackpackItemActionType"
+					{
+						"type"	"int"
+					}
+					"Reviver"
+					{
+						"type"	"cbaseentity"
+					}
+					"DeathModel"
+					{
+						"type"	"cbaseentity"
+					}
+					"somefloat"
+					{
+						"type"	"float"
+					}
+				}
+			}
+			// ---- charger_collision (charger_collision_patch.txt 2.0.1) ----
+			"l4d2mp::ThrowImpactedSurvivor"
+			{
+				"signature"	"ThrowImpactedSurvivor"
+				"callconv"	"cdecl"
+				"return"	"int"
+				"this"		"ignore"
+				"arguments"
+				{
+					"attacker"
+					{
+						"type"	"cbaseentity"
+					}
+					"victim"
+					{
+						"type"	"cbaseentity"
+					}
+					"charge_progress"
+					{
+						"type"	"float"
+					}
+					"should_damage"
+					{
+						"type"	"bool"
+					}
+				}
+			}
+
+			// ---- changelevel (l4d2_fix_changelevel.txt 1.3) ----
+			"l4d2mp::CVEngineServer::ChangeLevel"
+			{
+				"signature"	"CVEngineServer::ChangeLevel"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"ignore"
+				"arguments"
+				{
+					"map"
+					{
+						"type"	"charptr"
+					}
+					"reason"
+					{
+						"type"	"charptr"
+					}
+				}
+			}
+
+			// ---- transition_info (l4d2_transition_info_fix.txt 1.0.2) ----
+			"l4d2mp::InfoChangelevel::ChangeLevelNow"
+			{
+				"signature"	"InfoChangelevel::ChangeLevelNow"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"address"
+			}
+
+			// ---- character_mixed (l4d2_fix_character_mixed.txt 1.7.1). GetPlayerByCharacter
+			// is shared with defib (same definition upstream). ----
+			"l4d2mp::CL4D1SurvivorSpawn::InputSpawnSurvivor"
+			{
+				"signature"	"CL4D1SurvivorSpawn::InputSpawnSurvivor"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"entity"
+				"arguments"
+				{
+					"inputdata_t &"
+					{
+						"type"	"objectptr"
+					}
+				}
+			}
+			"l4d2mp::CTerrorPlayer::GetCharacterDisplayName"
+			{
+				"signature"	"CTerrorPlayer::GetCharacterDisplayName"
+				"callconv"	"thiscall"
+				"return"	"charptr"
+				"this"		"entity"
+			}
+			"l4d2mp::CGlobalEntityList::FindEntityByName"
+			{
+				"signature"	"CGlobalEntityList::FindEntityByName"
+				"callconv"	"thiscall"
+				"return"	"cbaseentity"
+				"this"		"ignore"
+				"arguments"
+				{
+					"pStartEntity"
+					{
+						"type"	"cbaseentity"
+					}
+					"szName"
+					{
+						"type"	"charptr"
+					}
+					"pSearchingEntity"
+					{
+						"type"	"cbaseentity"
+					}
+					"pActivator"
+					{
+						"type"	"cbaseentity"
+					}
+					"pCaller"
+					{
+						"type"	"cbaseentity"
+					}
+					"pFilter"
+					{
+						"type"	"int"
+					}
+				}
+			}
+			"l4d2mp::CDirector::OnForceSurvivorPositions"
+			{
+				"signature"	"CDirector::OnForceSurvivorPositions"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"ignore"
+				"arguments"
+				{
+					"survivors"
+					{
+						"type"	"objectptr"
+					}
+				}
+			}
+		}
+
+		"Offsets"
+		{
+			// ---- survivor_afk (survivor_afk_fix.txt) ----
+			"CTerrorPlayer::SetObserverTarget"
+			{
+				"linux"		"403"
+			}
+
+			// ---- defib (defib_fix.txt): CItemDefibrillator vtable indexes ----
+			"CItemDefibrillator::OnActionComplete"
+			{
+				"linux"		"456"
+			}
+			"CItemDefibrillator::OnStartAction"
+			{
+				"linux"		"451"
+			}
+
+			// ---- upgrade_pack (l4d_both_fixUpgradePack.txt 1.0h; found in CBaseUpgradeItem::Use) ----
+			"m_iUpgradePackCanUseCount"
+			{
+				"linux"		"5196"
+			}
+
+			// ---- vocalize_model, finale_start, map_tank: CBaseEntity::AcceptInput vtable index
+			// (l4d2_vocalizebasedmodel.txt 1.0h; the others read it from Left4DHooks' gamedata,
+			// which has the same value). ----
+			"CBaseEntity::AcceptInput"
+			{
+				"linux"		"45"
+			}
+
+			// ---- changelevel (l4d2_fix_changelevel.txt): CDirector members ----
+			"CDirector::m_mapDurationTimer"
+			{
+				"linux"		"936"
+			}
+			"CDirector::m_flTotalMissionElaspedTime"
+			{
+				"linux"		"944"
+			}
+			"CDirector::m_szOriginalMap"
+			{
+				"linux"		"948"
+			}
+		}
+
+		"Addresses"
+		{
+			// ---- transition_restore (transition_restore_fix.txt): the saved-data arrays.
+			// Each address holds a count followed by a pointer to an array of KeyValues*. ----
+			"SavedPlayersCount"
+			{
+				"linux"
+				{
+					"signature"	"CTerrorPlayer::TransitionRestore"
+					"read"		"107"
+				}
+			}
+			"SavedSurvivorBotsCount"
+			{
+				"linux"
+				{
+					"signature"	"RestoreTransitionedSurvivorBots"
+					"read"		"57"
+				}
+			}
+			"SavedLevelRestartSurvivorBotsCount"
+			{
+				"linux"
+				{
+					"signature"	"CTerrorPlayer::TransitionRestore"
+					"read"		"593"
+				}
+			}
+
+			// ---- changelevel (l4d2_fix_changelevel.txt) ----
+			"CDirector::m_isTransitioning"
+			{
+				"linux"
+				{
+					"signature"	"CDirector::OnBeginTransition"
+					"read"		"14"
+				}
+			}
+			"s_landmarkName"
+			{
+				"linux"
+				{
+					"signature"	"InfoChangelevel::StartChangeLevel"
+					"read"		"88"
+				}
+			}
+			"s_landmarkPosition"
+			{
+				"linux"
+				{
+					"signature"	"InfoChangelevel::StartChangeLevel"
+					"read"		"190"
+				}
+			}
+		}
+
+		"Signatures"
+		{
+			// ---- slots (l4d_CreateSurvivorBot.txt 1.0h; found by MicroLeo) ----
+			"NextBotCreatePlayerBot<SurvivorBot>"
+			{
+				"library"	"server"
+				"linux"		"@_Z22NextBotCreatePlayerBotI11SurvivorBotEPT_PKc"
+			}
+
+			// ---- survivor_afk (survivor_afk_fix.txt). SetHumanSpectator is also in
+			// Left4DHooks' gamedata; kept because this module detours it. ----
+			"CTerrorPlayer::GoAwayFromKeyboard"
+			{
+				"library"	"server"
+				"linux"		"@_ZN13CTerrorPlayer18GoAwayFromKeyboardEv"
+			}
+			"SurvivorBot::SetHumanSpectator"
+			{
+				"library"	"server"
+				"linux"		"@_ZN11SurvivorBot17SetHumanSpectatorEP13CTerrorPlayer"
+			}
+
+			// ---- survivor_identity (l4d_survivor_identity_fix.txt) ----
+			"CBasePlayer::SetModel"
+			{
+				"library"	"server"
+				"linux"		"@_ZN11CBasePlayer8SetModelEPKc"
+			}
+
+			// ---- full_slot_replace (l4d_full_slot_bot_replace_fix.txt) ----
+			"SurvivorReplacement::Save"
+			{
+				"library"	"server"
+				"linux"		"@_ZN19SurvivorReplacement4SaveEP13CTerrorPlayer"
+			}
+			"ZombieReplacement::Save"
+			{
+				"library"	"server"
+				"linux"		"@_ZN17ZombieReplacement4SaveEP13CTerrorPlayer"
+			}
+
+			// ---- command_buffer (command_buffer.games.txt) ----
+			"CCommandBuffer::InsertCommand"
+			{
+				"library"	"engine"
+				"linux"		"@_ZN14CCommandBuffer13InsertCommandEPKcii"
+			}
+			// ---- ladder_patch (l4d2_ladder_patch.txt 1.1) ----
+			"ChaseVictim::Update"
+			{
+				"library"	"server"
+				"linux"		"@_ZN11ChaseVictim6UpdateEP8Infectedf"
+			}
+			"InfectedFlee::Update"
+			{
+				"library"	"server"
+				"linux"		"@_ZN12InfectedFlee6UpdateEP8Infectedf"
+			}
+			// ---- transition_restore (transition_restore_fix.txt). TheDirector comes from Left4DHooks (L4D_GetPointer) ----
+			"CDirector::Restart"
+			{
+				"library"	"server"
+				"linux"		"@_ZN9CDirector7RestartEv"
+			}
+			"CTerrorPlayer::TransitionRestore"
+			{
+				"library"	"server"
+				"linux"		"@_ZN13CTerrorPlayer17TransitionRestoreEv"
+			}
+			"PlayerSaveData::Restore"
+			{
+				"library"	"server"
+				"linux"		"@_ZN14PlayerSaveData7RestoreEP13CTerrorPlayer"
+			}
+			"CDirector::IsHumanSpectatorValid"
+			{
+				"library"	"server"
+				"linux"		"@_ZN9CDirector21IsHumanSpectatorValidEP11SurvivorBot"
+			}
+			"RestoreTransitionedSurvivorBots"
+			{
+				"library"	"server"
+				"linux"		"@_Z31RestoreTransitionedSurvivorBotsv"
+			}
+			"CDirectorSessionManager::FillRemainingSurvivorTeamSlotsWithBots"
+			{
+				"library"	"server"
+				"linux"		"@_ZN23CDirectorSessionManager38FillRemainingSurvivorTeamSlotsWithBotsEv"
+			}
+			"CDirector::IsInTransition"
+			{
+				"library"	"server"
+				"linux"		"@_ZNK9CDirector14IsInTransitionEv"
+			}
+			"KeyValues::GetString"
+			{
+				"library"	"server"
+				"linux"		"@_ZN9KeyValues9GetStringEPKcS1_"
+			}
+			"KeyValues::SetString"
+			{
+				"library"	"server"
+				"linux"		"@_ZN9KeyValues9SetStringEPKcS1_"
+			}
+			// ---- defib (defib_fix.txt) ----
+			"CTerrorPlayer::GetPlayerByCharacter"
+			{
+				"library"	"server"
+				"linux"		"@_ZN13CTerrorPlayer20GetPlayerByCharacterE21SurvivorCharacterType"
+			}
+			"CSurvivorDeathModel::Create"
+			{
+				"library"	"server"
+				"linux"		"@_ZN19CSurvivorDeathModel6CreateEP13CTerrorPlayer"
+			}
+			// ---- charger_collision (charger_collision_patch.txt). SetAbsVelocity comes from Left4DHooks' stock ----
+			"CCharge::HandleCustomCollision"
+			{
+				"library"	"server"
+				"linux"		"@_ZN7CCharge21HandleCustomCollisionEP11CBaseEntityRK6VectorS4_P10CGameTraceP9CMoveData"
+			}
+			"ThrowImpactedSurvivor"
+			{
+				"library"	"server"
+				"linux"		"@_Z21ThrowImpactedSurvivorP13CTerrorPlayerS0_fb"
+			}
+			// ---- witch_target (witch_target_patch.txt 1.4) ----
+			"WitchAttack::GetVictim"
+			{
+				"library"	"server"
+				"linux"		"@_ZNK11WitchAttack9GetVictimEv"
+			}
+
+			// ---- changelevel (l4d2_fix_changelevel.txt). TheDirector comes from Left4DHooks ----
+			"CDirector::ClearTeamScores"
+			{
+				"library"	"server"
+				"linux"		"@_ZN9CDirector15ClearTeamScoresEb"
+			}
+			"CDirector::OnBeginTransition"
+			{
+				"library"	"server"
+				"linux"		"@_ZN9CDirector17OnBeginTransitionEb"
+			}
+			"CTerrorGameRules::OnBeginChangeLevel"
+			{
+				"library"	"server"
+				"linux"		"@_ZN16CTerrorGameRules18OnBeginChangeLevelEPKc"
+			}
+			"CVEngineServer::ChangeLevel"
+			{
+				"library"	"engine"
+				"linux"		"@_ZN14CVEngineServer11ChangeLevelEPKcS1_"
+			}
+			"InfoChangelevel::StartChangeLevel"
+			{
+				"library"	"server"
+				"linux"		"@_ZN15InfoChangelevel16StartChangeLevelEPK10Checkpoint"
+			}
+
+			// ---- transition_info (l4d2_transition_info_fix.txt: "ChangeLevelNow", "ServerShutdown").
+			// The director address comes from Left4DHooks ----
+			"InfoChangelevel::ChangeLevelNow"
+			{
+				"library"	"server"
+				"linux"		"@_ZN15InfoChangelevel14ChangeLevelNowEv"
+			}
+			"CDirector::OnServerShutdown"
+			{
+				"library"	"server"
+				"linux"		"@_ZN9CDirector16OnServerShutdownEv"
+			}
+
+			// ---- character_mixed (l4d2_fix_character_mixed.txt). GetMissionInfo comes from
+			// Left4DHooks (POINTER_MISSIONINFO) ----
+			"CL4D1SurvivorSpawn::InputSpawnSurvivor"
+			{
+				"library"	"server"
+				"linux"		"@_ZN18CL4D1SurvivorSpawn18InputSpawnSurvivorER11inputdata_t"
+			}
+			"CTerrorPlayer::GetCharacterDisplayName"
+			{
+				"library"	"server"
+				"linux"		"@_ZN13CTerrorPlayer23GetCharacterDisplayNameEv"
+			}
+			"CGlobalEntityList::FindEntityByName"
+			{
+				"library"	"server"
+				"linux"		"@_ZN17CGlobalEntityList16FindEntityByNameEP11CBaseEntityPKcS1_S1_S1_P17IEntityFindFilter"
+			}
+			"CDirector::OnForceSurvivorPositions"
+			{
+				"library"	"server"
+				"linux"		"@_ZN9CDirector24OnForceSurvivorPositionsERK10CUtlVectorIP13CTerrorPlayer10CUtlMemoryIS2_iEE"
+			}
+			"KeyValues::GetInt"
+			{
+				"library"	"server"
+				"linux"		"@_ZN9KeyValues6GetIntEPKci"
+			}
+
+			// ---- map_tank (spawn_infected_nolimit.txt 1.6h, Linux symbol) ----
+			"NextBotCreatePlayerBot<Tank>"
+			{
+				"library"	"server"
+				"linux"		"@_Z22NextBotCreatePlayerBotI4TankEPT_PKc"
+			}
+		}
+
+		"Keys"
+		{
+			// ---- ladder_patch (l4d2_ladder_patch.txt Patch_ChaseVictim/Patch_InfectedFlee):
+			// NOP the 5-byte call to AvoidNeighbors (E8 + relative address). ----
+			"patch:ladder_patch:chase_victim:sig"		"ChaseVictim::Update"
+			"patch:ladder_patch:chase_victim:offset"	"1502"
+			"patch:ladder_patch:chase_victim:verify"	"E8 ?? ?? ?? ??"
+			"patch:ladder_patch:chase_victim:patch"		"90 90 90 90 90"
+
+			"patch:ladder_patch:infected_flee:sig"		"InfectedFlee::Update"
+			"patch:ladder_patch:infected_flee:offset"	"301"
+			"patch:ladder_patch:infected_flee:verify"	"E8 ?? ?? ?? ??"
+			"patch:ladder_patch:infected_flee:patch"	"90 90 90 90 90"
+
+			// ---- transition_restore (transition_restore_fix.txt MemPatches) ----
+			// CTerrorPlayer::TransitionRestore::RestoreByUserId: NOP the jnz; applied only
+			// around each TransitionRestore call.
+			"patch:transition_restore:restore_by_userid:sig"	"CTerrorPlayer::TransitionRestore"
+			"patch:transition_restore:restore_by_userid:offset"	"0x64"
+			"patch:transition_restore:restore_by_userid:verify"	"0F 85 36 01 00 00"
+			"patch:transition_restore:restore_by_userid:patch"	"90 90 90 90 90 90"
+			// RestoreTransitionedSurvivorBots::MaxRestoreSurvivorBots: cmp eax, 3 ->
+			// cmp eax, MaxClients - 1 (byte set by the module).
+			"patch:transition_restore:max_restore_bots:sig"		"RestoreTransitionedSurvivorBots"
+			"patch:transition_restore:max_restore_bots:offset"	"0x6A"
+			"patch:transition_restore:max_restore_bots:verify"	"83 F8 03"
+			"patch:transition_restore:max_restore_bots:patch"	"83 F8 ??"
+
+			// ---- charger_collision (charger_collision_patch.txt MemPatches
+			// "CCharge::HandleCustomCollision()::MarkSurvivor"): mark = 1 -> 0. ----
+			"patch:charger_collision:mark_survivor:sig"		"CCharge::HandleCustomCollision"
+			"patch:charger_collision:mark_survivor:offset"	"333"
+			"patch:charger_collision:mark_survivor:verify"	"01"
+			"patch:charger_collision:mark_survivor:patch"	"00"
+
+			// ---- witch_target (witch_target_patch.txt WitchAttack::GetVictim, Linux 12): jz -> jmp ----
+			"patch:witch_target:get_victim:sig"		"WitchAttack::GetVictim"
+			"patch:witch_target:get_victim:offset"	"12"
+			"patch:witch_target:get_victim:verify"	"74"
+			"patch:witch_target:get_victim:patch"	"EB"
+		}
+	}
+}

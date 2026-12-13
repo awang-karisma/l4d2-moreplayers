@@ -1,0 +1,53 @@
+// L4D2 More Players: player-facing text. English in 1.0.
+// Chat color tags (replaced by MP_PrintToChat): {default} {lightgreen} {green} {olive}.
+// Hint texts (PrintHintText) can't show colors; don't use tags there.
+"Phrases"
+{
+	// ---- slots (adapted from l4dmultislots.phrases.txt, l4dmultislots 7.4) ----
+	"Slots_BotAdded"
+	{
+		"en"		"A survivor bot was added to the team."
+	}
+	"Slots_CannotSpawn"
+	{
+		"en"		"A survivor bot can't be spawned right now."
+	}
+	"Slots_NoServerSlots"
+	{
+		"en"		"No free server slots; try again later."
+	}
+	"Slots_NotFromConsole"
+	{
+		"en"		"This command can only be used by a player."
+	}
+	"Slots_WaitRescue"
+	{
+		"#format"	"{1:N}"
+		"en"		"{1}, please wait to be revived or rescued."
+	}
+	"Slots_IdlePressMouse"
+	{
+		"en"		"You are idle. Press the left mouse button to join the survivors!"
+	}
+	"Slots_TypeJoin"
+	{
+		"#format"	"{1:N}"
+		"en"		"{green}[L4D2MP]{default} {1}, type {olive}!join{default} to join the survivors!"
+	}
+	"Slots_NoSurvivorSlots"
+	{
+		"en"		"Sorry! The survivor team is full."
+	}
+	"Slots_NoBots"
+	{
+		"en"		"There are no bots to take over right now."
+	}
+	"Slots_SteamNotAuthorized"
+	{
+		"en"		"{green}[L4D2MP]{default} Your Steam ID isn't authenticated yet. Please wait a moment and try again."
+	}
+	"Slots_CoopOnly"
+	{
+		"en"		"{green}[L4D2MP]{default} !join works in co-op, realism and survival only."
+	}
+}
