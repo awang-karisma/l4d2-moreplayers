@@ -92,7 +92,7 @@
       "@semantic-release/changelog",
       {
         "changelogFile": "CHANGELOG.md",
-        "changelogTitle": "# Changelog\n\nAll notable changes to this project are documented here. Versions follow\n[Semantic Versioning](https://semver.org/). Before 1.0, `0.<milestone>` marks a milestone.\n\nFrom 0.4 on, each release's section is generated from the Conventional Commits it\ncontains (see `.releaserc.json`); don't edit this file by hand. Earlier sections follow\n[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).\n\nEach module tracks one upstream plugin version; see [CREDITS.md](CREDITS.md) for authors\nand links. An upstream sync is committed as `feat(<module>): sync with <plugin> <version>`."
+        "changelogTitle": "# Changelog\n\nAll notable changes to this project are documented here. Versions follow\n[Semantic Versioning](https://semver.org/).\n\nEach release's section is generated from the Conventional Commits it contains\n(see `.releaserc.json`); don't edit this file by hand. Releases are added above\nthe development history, which records the milestones built before 0.1.0.\n\nEach module tracks one upstream plugin version; see [CREDITS.md](CREDITS.md) for authors\nand links. An upstream sync is committed as `feat(<module>): sync with <plugin> <version>`."
       }
     ],
     [

@@ -1,6 +1,6 @@
 # L4D2 More Players
 
-> **Status: pre-release (0.3).** Every module planned for 1.0 is implemented, but the plugin hasn't been play-tested on a live server yet. Don't run it on a public server before 1.0.0. Remove this note when 1.0 ships.
+> **Status: pre-release (0.x).** Every module planned for 1.0 is implemented, but the plugin hasn't been play-tested on a live server yet. Don't run it on a public server before 1.0.0. Remove this note when 1.0 ships.
 
 One SourceMod plugin that lets a Left 4 Dead 2 dedicated server run **more than four survivors** (8, 12, up to the engine's client limit) in co-op, realism and survival. It also includes the fixes that 5+ survivor games need.
 
@@ -60,8 +60,8 @@ Releases are built and published by GitHub Actions with [semantic-release](https
 
 | Branch | Publishes | Example |
 |---|---|---|
-| `dev` | a **prerelease** on every push with a releasable commit | `0.4.0-dev.3` |
-| `main` | a **stable release** when the `dev` → `main` pull request is merged | `0.4.0` |
+| `dev` | a **prerelease** on every push with a releasable commit | `0.2.0-dev.3` |
+| `main` | a **stable release** when the `dev` → `main` pull request is merged | `0.2.0` |
 
 | Commit | Version bump |
 |---|---|
@@ -78,7 +78,7 @@ Repository setup for maintainers:
 
 - **`REPOSITORY_PUSH_ACCESS` secret** (optional, recommended): a fine-grained token with *Contents* and *Pull requests* write access. Without it the workflows use `GITHUB_TOKEN`, which can't push the release commit to a protected `main`, and its pull requests don't trigger the build workflow. With `GITHUB_TOKEN`, enable *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*.
 - **`SM_URL` variable** (optional): an exact SourceMod tarball URL for release builds. Without it, releases use the compiler pinned in `release.yml`.
-- Versions continue from the newest `v*` tag; the milestone tags `v0.1.0`–`v0.3.0` must be pushed (`git push origin --tags`) before the first release run, which otherwise stops with an error.
+- The first release run tags the root commit `v0.0.0` (no manual tagging), so the first release is `0.1.0` rather than `1.0.0`.
 - Release tooling runs on Node 26 with pnpm (`pnpm install`, then `pnpm exec semantic-release --dry-run` to preview the next version locally).
 
 ## Configuration

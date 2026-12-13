@@ -57,13 +57,16 @@ jobs:
       - name: Install release tooling
         run: pnpm install --frozen-lockfile
 
-      # Without a v* tag semantic-release would start over at 1.0.0 (or reuse versions
-      # CHANGELOG.md already lists), so refuse instead of guessing a baseline.
-      - name: Require a baseline tag
+      # semantic-release starts at 1.0.0 when no tag exists. The project stays on 0.x
+      # until 1.0, so the first run tags the root commit v0.0.0 as the baseline and the
+      # first release becomes 0.1.0.
+      - name: Bootstrap 0.x versioning
         run: |
           if [ -z "$(git tag -l 'v[0-9]*')" ]; then
-            echo "::error::No v* tag found. Push the milestone tags first: git push origin --tags"
-            exit 1
+            root="$(git rev-list --max-parents=0 HEAD | tail -n1)"
+            git tag v0.0.0 "$root"
+            git push origin v0.0.0
+            echo "Tagged root commit $root as v0.0.0"
           fi
 
       - name: Release
