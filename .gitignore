@@ -1,0 +1,7 @@
+# Local design notes; not committed
+/plan/
+
+# Build output and caches
+/build/
+/.cache/
+*.smx
