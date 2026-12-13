@@ -42,6 +42,7 @@
 #include "l4d2mp/core/gamedata.sp"
 #include "l4d2mp/core/config.sp"
 #include "l4d2mp/core/detour.sp"
+#include "l4d2mp/core/patch.sp"
 #include "l4d2mp/core/deps.sp"
 #include "l4d2mp/core/toolz.sp"
 #include "l4d2mp/core/conflicts.sp"
@@ -103,6 +104,7 @@ public void OnAllPluginsLoaded()
 {
 	// Both fail the plugin before anything has been enabled (SetFailState).
 	Deps_Check();
+	MP_Patch_RecheckAll(); // plugins loaded after us may have patched our sites
 	Guard_CheckAtStart();
 }
 
@@ -189,8 +191,9 @@ public void OnEntityCreated(int entity, const char[] classname)
 
 public void OnPluginEnd()
 {
-	// The only undo path: memory patches (M2) and game cvars the plugin changed.
+	// The only undo path: memory patches and game cvars the plugin changed.
 	// Detours, hooks, timers and commands are released by SourceMod.
+	MP_Patch_RestoreAll();
 	MP_GameCvar_RestoreAll();
 }
 
@@ -201,6 +204,7 @@ Action Command_Status(int client, int args)
 	if (g_bMP_Running)
 	{
 		Toolz_PrintStatus(client);
+		ReplyToCommand(client, "l4d2mp patches applied=%d", MP_Patch_CountApplied());
 		Modules_PrintExtraStatus(client);
 	}
 	Modules_PrintStatus(client);

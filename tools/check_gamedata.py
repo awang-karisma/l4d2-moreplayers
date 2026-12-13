@@ -7,7 +7,8 @@ Gamedata
   - every gamedata entry is used by the code or referenced by another entry;
   - no Windows values (Linux only in 1.x), detour functions are prefixed "l4d2mp::";
   - memory patches (Keys "patch:<module>:<name>:sig|offset|verify|patch") are
-    complete, and verify/patch are hex byte strings of equal length.
+    complete, and verify/patch are hex byte strings of equal length ("??" in
+    verify = any byte; "??" in patch = computed by the module at Enable time).
 
 Module registry (core/modules.sp)
   - every module file in fixes/ and slots/ is included, and every ModuleId has a
@@ -201,7 +202,12 @@ class Report:
         self.warnings.append(msg)
 
 
-HEX_BYTES = re.compile(r"^(?:[0-9A-Fa-f]{2})(?:\s+[0-9A-Fa-f]{2})*$")
+# Signatures Left4DHooks' gamedata also has, but that no Left4DHooks native exposes.
+L4DH_NO_NATIVE = {
+    "KeyValues::GetString": "transition_restore reads raw KeyValues* from the saved-data arrays",
+    "KeyValues::SetString": "transition_restore writes raw KeyValues* in the saved-data arrays",
+}
+
 PATCH_BYTES = re.compile(r"^(?:[0-9A-Fa-f]{2}|\?\?)(?:\s+(?:[0-9A-Fa-f]{2}|\?\?))*$")
 
 
@@ -313,12 +319,13 @@ def check_gamedata(rep: Report, sources: dict[Path, str]) -> dict:
         except ValueError:
             rep.error(f"gamedata line {parts['offset'][1]}: patch {name!r} offset {parts['offset'][0]!r} is not a number")
         verify, patch = parts["verify"][0].strip(), parts["patch"][0].strip()
-        if not HEX_BYTES.match(verify):
-            rep.error(f"gamedata line {parts['verify'][1]}: patch {name!r} verify bytes must be hex pairs")
+        # "??" in verify bytes = any byte (e.g. a call's relative address).
+        if not PATCH_BYTES.match(verify) or not re.search(r"[0-9A-Fa-f]{2}", verify):
+            rep.error(f"gamedata line {parts['verify'][1]}: patch {name!r} verify bytes must be hex pairs or ??, with at least one hex pair")
         # "??" in patch bytes = computed by the module at Enable time (e.g. a MaxClients byte).
         if not PATCH_BYTES.match(patch):
             rep.error(f"gamedata line {parts['patch'][1]}: patch {name!r} replacement bytes must be hex pairs or ??")
-        if HEX_BYTES.match(verify) and PATCH_BYTES.match(patch) and len(verify.split()) != len(patch.split()):
+        if PATCH_BYTES.match(verify) and PATCH_BYTES.match(patch) and len(verify.split()) != len(patch.split()):
             rep.error(f"gamedata: patch {name!r} verify and patch have different lengths")
 
     # Unused entries (references between entries count as use)
@@ -460,7 +467,8 @@ def warn_left4dhooks_overlap(rep: Report, defined: dict):
     for value, _ in defined.get("Functions", {}).values():
         if isinstance(value, list) and isinstance(kv_get(value, "signature"), str):
             detoured.add(kv_get(value, "signature"))
-    for key in sorted((set(defined.get("Signatures", {})) & l4dh) - detoured):
+    patch_bases = {v for k, (v, _) in defined.get("Keys", {}).items() if k.startswith("patch:") and k.endswith(":sig")}
+    for key in sorted((set(defined.get("Signatures", {})) & l4dh) - detoured - patch_bases - L4DH_NO_NATIVE.keys()):
         rep.warn(f"signature {key!r} is also in Left4DHooks' gamedata and isn't detoured here; call its native instead")
 
 

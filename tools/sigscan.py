@@ -6,7 +6,7 @@ For every Linux signature:
   "\\x55\\x8B..."    byte pattern (\\x2A = wildcard) must match exactly once in the
                     library's executable segments.
 For every memory patch (Keys patch:<module>:<name>:sig|offset|verify|patch):
-  the bytes at signature + offset must equal "verify".
+  the bytes at signature + offset must equal "verify" ("??" = any byte).
 
 The library comes from the signature's "library" value ("server" or "engine";
 default "server"). Prints one line per key and exits non-zero on any failure.
@@ -231,13 +231,14 @@ def main() -> int:
             failures += 1
             continue
         elf, base = offsets[p["sig"]]
-        expected = bytes.fromhex(p["verify"].replace(" ", ""))
+        expected = [None if b == "??" else int(b, 16) for b in p["verify"].split()]
         at = base + int(p["offset"], 0)
         actual = elf.data[at:at + len(expected)]
-        if actual == expected:
+        if len(actual) == len(expected) and all(e is None or e == a for e, a in zip(expected, actual)):
             print(f"ok       patch {name}")
         else:
-            print(f"FAIL     patch {name} verify mismatch: expected {expected.hex(' ').upper()}, found {actual.hex(' ').upper()}")
+            want = " ".join("??" if e is None else f"{e:02X}" for e in expected)
+            print(f"FAIL     patch {name} verify mismatch: expected {want}, found {actual.hex(' ').upper()}")
             failures += 1
 
     total = sum(1 for _, b, _ in signatures if isinstance(b, list)) + len(patches)
